@@ -26,7 +26,7 @@ Excepciones, según el plan: **PR-11** lo toma quien se libere primero y **PR-12
 Cada PR marca **su propia casilla** (`[x]`) en la misma rama, antes del merge. Si dos marcas chocan al actualizar la rama, se conservan ambas. La casilla de una meta se marca en el último PR que la completa.
 
 ### Meta 1: historia completa en vivo
-- [ ] PR-01 · Scaffold y verificación · P0
+- [x] PR-01 · Scaffold y verificación · P0
 - [ ] PR-02 · Estado, despacho y API · P0
 - [ ] PR-05 · Pagos, aviso, pausa y retención · P0
 - [ ] PR-06 · Pago por reclamar y momentos del guion · P0
