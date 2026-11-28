@@ -10,10 +10,29 @@ declare global {
   var __demoState: DemoState | undefined;
 }
 
-const MAX_BODY_CHARS = 10_000;
+const MAX_BODY_BYTES = 10_000;
 
 const currentState = (): DemoState => (globalThis.__demoState ??= seedState());
 const reject = (status: number, error: string) => Response.json({ error }, { status });
+
+/** The body as text, or null once it passes the limit. The rest is never read. */
+async function readLimitedBody(request: Request): Promise<string | null> {
+  if (Number(request.headers.get('content-length')) > MAX_BODY_BYTES) return null;
+  if (request.body === null) return '';
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = '';
+  for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+    size += chunk.value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(chunk.value, { stream: true });
+  }
+  return text + decoder.decode();
+}
 
 export function GET(): Response {
   return Response.json(currentState());
@@ -29,10 +48,8 @@ export async function POST(request: Request): Promise<Response> {
   const mediaType = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
   if (mediaType !== 'application/json') return reject(415, 'content-type must be application/json');
 
-  // ponytail: the whole body is buffered before the size check; stream with a limit if
-  // large posts ever become a problem.
-  const body = await request.text();
-  if (body.length > MAX_BODY_CHARS) return reject(413, 'body too large');
+  const body = await readLimitedBody(request);
+  if (body === null) return reject(413, 'body too large');
   let input: unknown;
   try {
     input = JSON.parse(body);
