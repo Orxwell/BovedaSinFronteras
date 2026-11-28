@@ -1,6 +1,6 @@
 # Plata sin fronteras: diseño de la demo
 
-Fecha: 2026-11-27 · Estado: borrador para aprobación · Planteamiento del reto: [docs/reto-belo-plata-sin-fronteras.md](../../reto-belo-plata-sin-fronteras.md)
+Fecha: 2026-11-27 · Actualizado: 2026-11-28 (hosting en Render y acceso desde computador, tablet y teléfono) · Estado: borrador para aprobación · Planteamiento del reto: [docs/reto-belo-plata-sin-fronteras.md](../../reto-belo-plata-sin-fronteras.md)
 
 ## 1. Intención
 
@@ -68,7 +68,7 @@ No sabemos cuánto dura el turno en vivo. Los momentos 1 a 4 deben caber en unos
 - Llamar a Jev en vivo: el equipo no tiene acceso a TypeSafe para este evento.
 - Detección de robo de cuenta más allá de una o dos reglas. La profundidad va a las estafas en que engañan a la persona para que pague ("estafas de pago autorizado").
 - Evaluación real de crédito o ejecución de inversiones.
-- App móvil nativa, hosting para muchos usuarios o estado por visitante.
+- App móvil nativa, escalar a varias instancias o a muchos usuarios, o estado por visitante. La demo es una sola instancia pública (sección 4).
 
 **Lo que no puede pasar**, porque hace fallar la propuesta aunque técnicamente funcione:
 - Una IA o un agente que mueva, congele o libere plata por su cuenta. El reto excluye los "agentes que operan solos con la plata de la persona".
@@ -83,9 +83,11 @@ No sabemos cuánto dura el turno en vivo. Los momentos 1 a 4 deben caber en unos
 **Entrega:** martes **2026-12-01**. **Dos ingenieros.**
 
 **Formato de presentación:**
-- en vivo, guiada por un presentador, en un solo laptop, con un **video grabado de respaldo**;
-- la demo corre como un solo proceso de servidor local de larga duración;
-- nada depende del Wi-Fi del lugar, salvo, opcionalmente, el reconocimiento de voz del navegador.
+- en vivo, guiada por un presentador, con un **video grabado de respaldo**;
+- la demo se publica en **Render, plan gratuito**: un solo proceso de servidor, en una sola instancia, con URL pública HTTPS;
+- se puede abrir desde el navegador de un computador, una tablet o un teléfono;
+- la demo en vivo **depende de internet** en el lugar. Respaldos: la app corriendo en el laptop (`pnpm build && pnpm start`) y el video;
+- según la [documentación de Render](https://render.com/docs/free) (consultada el 2026-11-28), el servicio gratuito se suspende tras 15 minutos sin tráfico, tarda cerca de un minuto en volver y puede reiniciarse en cualquier momento. Conviene abrir la URL unos minutos antes de presentar.
 
 **Regulación colombiana.** Hay que respetarla, y la demo nunca propone evadir controles. Antes del pitch hay que verificar lo siguiente; este documento no afirma detalles:
 - La asesoría de inversión está regulada por la Superintendencia Financiera (SFC). Por eso el asesor se presenta como **educación y simulación**, no como asesoría de inversión personalizada.
@@ -119,7 +121,7 @@ Las versiones no se fijan aquí; quien construye elige las estables actuales. To
 
 ### 6.1 Escenario de la demo
 
-Una sola página, pensada para proyector:
+Una sola página, pensada para proyector, que también se puede abrir y usar en el navegador de una tablet o un teléfono:
 
 ```
 ┌───────────┬────────────────────────────────────────────┬───────────┐
@@ -292,6 +294,8 @@ Jev, el modelo System One de TypeSafe, devuelve juicios tipados con probabilidad
 ### 6.9 Datos
 
 - Estado ficticio en memoria, cargado al arrancar y reiniciable desde los controles del presentador. Incluye usuarios, saldos, libro contable, llaves, pagos por reclamar, lista de llaves reportadas y fixtures de Jev.
+- Hay **un solo estado, compartido** por todos los visitantes. Se pierde, y vuelve al inicial, cuando el servicio se reinicia o se suspende.
+- Riesgo aceptado (decisión del 2026-11-28): la URL es pública y no hay autenticación, así que cualquiera que la tenga puede ver, cambiar o reiniciar la demo, incluso durante la presentación.
 - Las llaves y números de celular son claramente falsos, como `@rosa.demo`. Ningún número, documento ni nombre real.
 
 ### 6.10 Voz
@@ -300,6 +304,7 @@ Jev, el modelo System One de TypeSafe, devuelve juicios tipados con probabilidad
 - Siempre hay opción de escribir.
 - No está verificado qué tan bien reconoce el español de Colombia; hay que probarlo temprano en el laptop de la demo.
 - El laptop de la demo debe usar Chrome. El video de respaldo cubre una falla.
+- No está verificado que la voz funcione en navegadores de tablet o teléfono. El micrófono suele exigir HTTPS, así que probablemente no funcione al abrir el respaldo local por `http://<IP>`. Escribir siempre es posible.
 
 ## 7. Prioridades y reparto del trabajo
 
@@ -341,6 +346,7 @@ El pitch lo menciona como el siguiente paso.
 
 - Los pesos y umbrales exactos de las reglas, ajustados para que cada escenario del guion caiga en el nivel que le corresponde.
 - La organización de archivos, la estructura de componentes, el estilo y la paleta. Dirección visual: chat minimalista, cálido y tranquilo, sin colores de alarma.
+- Cómo se adapta la disposición de la página en pantallas angostas (tablet y teléfono).
 - Cómo llega el estado del backend a los dos teléfonos de la página del escenario.
 - El ejecutor de pruebas: preferir uno sin dependencias nuevas, como el ejecutor que trae Node.
 - Definir el comando de verificación del proyecto y correr ese mismo comando en CI. El repo todavía no tiene uno.

@@ -5,6 +5,7 @@ Guía para repartir el trabajo, revisar avances y marcar metas cumplidas.
 - **Entrega:** domingo **2026-11-29, 23:59** (hora local, UTC-5).
 - **Fechas:** las de este documento reemplazan las del [spec](superpowers/specs/2026-11-27-plata-sin-fronteras-demo-design.md) (martes 1 de diciembre) y las del [plan](superpowers/plans/2026-11-27-plata-sin-fronteras-demo.md) (lunes 30).
 - **PR-N = Tarea N del plan.** PR-01 a PR-12 son los identificadores de esta guía, no los números de GitHub.
+- **Hosting (cambio del 2026-11-28):** la demo se publica en Render (plan gratuito) y debe abrir en navegadores de computador, tablet y teléfono. Hay un solo estado compartido. Ver [ADR-001](adr/ADR-001-topologia.md).
 
 ## 1. Metas y responsables
 
@@ -53,7 +54,7 @@ Cada PR marca **su propia casilla** (`[x]`) en la misma rama, antes del merge. S
 
 | Hora límite | Ing. 1 | Ing. 2 | Punto de control |
 |---|---|---|---|
-| Vie 27, 23:00 | PR-01, PR-02 | Probar voz es-CO en el laptop de la demo; preparar estilos | La interfaz ya puede programar contra la API |
+| Vie 27, 23:00 | PR-01, PR-02 | Probar voz es-CO en el laptop de la demo y en un teléfono o tablet; preparar estilos | La interfaz ya puede programar contra la API |
 | Sáb 28, 13:00 | PR-03, PR-04 | PR-07 | Vigilante probado y escenario visible |
 | Sáb 28, 19:00 | PR-05 | PR-08 | Un pago se envía desde la interfaz |
 | Sáb 28, 23:59 | PR-06 | PR-09 | **Momentos 1 a 4 de punta a punta** |
@@ -206,6 +207,7 @@ El detalle de pantallas y firmas está en el plan.
 `feat/demo-stage-chat` · Meta 4 · P0 · Depende de 02 · [Tarea 7](superpowers/plans/2026-11-27-plata-sin-fronteras-demo.md#tarea-7-escenario-teléfonos-y-chat-i2-desde-que-esté-la-tarea-2)
 
 - Los dos teléfonos y el espacio del grafo en una sola página, legible en proyector.
+- La página abre y se puede usar en navegadores de computador, tablet y teléfono (agregado el 2026-11-28).
 - El chat dibuja mensajes, botones (desaparecen al usarse), entrada de texto y etiqueta de Jev.
 - Controles del presentador: momentos 1, 3, 4, 5 y "Reiniciar".
 - La prueba de punta a punta con envío se completa cuando estén PR-05 y PR-06.
@@ -238,7 +240,8 @@ El detalle de pantallas y firmas está en el plan.
 
 ## 8. Entregables sin PR
 
-- [ ] Voz probada en el laptop de la demo (viernes o sábado temprano)
+- [ ] Voz probada en el laptop de la demo (viernes o sábado temprano) y en un teléfono o tablet
+- [ ] Demo desplegada en Render y probada en computador, tablet y teléfono (responsable por asignar)
 - [ ] Verificar la regulación colombiana citada en el spec §4 antes del pitch
 - [ ] Pitch: problema, solución, para quién, vencimiento del reclamo, riesgo de phishing y Jev en vivo como siguiente paso
 - [ ] Video de respaldo grabado (queda fuera del repo) y subido donde pida el hackathon

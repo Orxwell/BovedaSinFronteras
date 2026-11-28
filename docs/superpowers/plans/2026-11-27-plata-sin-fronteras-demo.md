@@ -2,10 +2,10 @@
 
 > **Para agentes:** SUB-SKILL REQUERIDA: usar superpowers:subagent-driven-development (recomendada) o superpowers:executing-plans para implementar este plan tarea por tarea. Los pasos usan casillas (`- [ ]`) para el seguimiento.
 
-**Meta:** una demo en vivo, en un solo laptop, que corre de punta a punta la historia de Andrés y Rosa. Incluye el pago por reclamar, la primera vez, la velocidad, la estafa frenada, el reporte y el asesor, con un vigilante de reglas probado y juicios de Jev simulados.
+**Meta:** una demo en vivo, publicada en Render y accesible desde computador, tablet o teléfono, que corre de punta a punta la historia de Andrés y Rosa. Incluye el pago por reclamar, la primera vez, la velocidad, la estafa frenada, el reporte y el asesor, con un vigilante de reglas probado y juicios de Jev simulados.
 
 **Arquitectura:**
-- Una sola app Next.js (App Router) en TypeScript. Corre como un proceso local con estado en memoria (`globalThis`).
+- Una sola app Next.js (App Router) en TypeScript. Corre como un solo proceso, en una sola instancia, con estado en memoria (`globalThis`).
 - Toda la lógica vive en `src/domain/`: TypeScript puro, sin imports de Next ni de React, probado con el ejecutor de pruebas de Node.
 - Una sola ruta de API (`/api/demo`) recibe acciones y devuelve el estado completo.
 - La interfaz (`src/app/` y `src/ui/`) es "tonta": dibuja el estado y envía las acciones que traen los botones de cada mensaje.
@@ -61,6 +61,12 @@ Un pago por reclamar se detiene antes del crédito, a los **540 ms**.
 **Verificación:** `pnpm verify`, que corre `typecheck`, `test` y `build`. Es el mismo comando en CI.
 
 **Gestor de paquetes (cambio del 2026-11-28):** se usa `pnpm`. En las tareas de abajo, leer `npm run <script>` como `pnpm <script>`, `npm test` como `pnpm test`, `npm install` como `pnpm add` (solo dependencias aprobadas), `npm ci` como `pnpm install --frozen-lockfile` y `package-lock.json` como `pnpm-lock.yaml`.
+
+**Hosting (cambio del 2026-11-28):** Render, plan gratuito.
+- `start` es `next start`: escucha en `0.0.0.0` y usa la variable `PORT`, como [exige Render](https://render.com/docs/web-services). No se limita a `127.0.0.1`.
+- Hay un solo estado compartido y la URL es pública, sin autenticación.
+- La interfaz (tareas 7 a 9) debe abrir y usarse en navegadores de computador, tablet y teléfono.
+- Nadie ha probado todavía un despliegue.
 
 **TypeScript que Node puede correr sin compilar:**
 - los imports relativos llevan la extensión `.ts`;
@@ -1112,10 +1118,12 @@ export function confirmPlan(state: DemoState, userId: UserId): void;
   - **Los momentos del guion:** qué botón toca el presentador, qué dice y la frase exacta para la voz.
   - **Checklist previo:**
     - Chrome, con permiso de micrófono;
-    - `npm run build && npm start`, que es más estable que `dev`;
+    - abrir la URL de Render unos minutos antes, para que el servicio despierte;
+    - respaldo local listo: `pnpm build && pnpm start`, que es más estable que `dev`;
     - "Reiniciar" antes de empezar;
     - en el momento 2, elegir "En pesos", porque el momento 5 necesita pesos;
-    - un plan B si falla la voz: escribir la frase.
+    - un plan B si falla la voz: escribir la frase;
+    - un plan B si falla internet: la app en el laptop o el video.
   - **Cómo grabar el video de respaldo:** una grabación de pantalla de la página completa corriendo los momentos 1 a 6.
 
 - [ ] **Paso 1: Escribir los dos documentos.**

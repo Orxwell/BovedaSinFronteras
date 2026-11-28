@@ -2,13 +2,16 @@
 
 **Fecha:** 2026-11-28
 **Estado:** propuesto
+**Actualizado:** 2026-11-28 (hosting en Render)
 
 **Contexto:**
-La demo "Plata sin fronteras" corre en vivo, en un solo laptop, y tiene que funcionar de punta a punta. La construyen dos personas en pocos días. El reto excluye los agentes que operan solos con la plata de la persona. Sin una topología fija, dominio, API e interfaz no se pueden repartir en paralelo.
+La demo "Plata sin fronteras" corre en vivo, debe abrirse desde el navegador de un computador, una tablet o un teléfono, y tiene que funcionar de punta a punta. La construyen dos personas en pocos días. El reto excluye los agentes que operan solos con la plata de la persona. Sin una topología fija, dominio, API e interfaz no se pueden repartir en paralelo.
 
 **Decisión:**
-- Una sola app Next.js (App Router) en TypeScript, que corre como un proceso local de larga duración.
-- El estado ficticio vive en memoria, en `globalThis`, y se puede reiniciar.
+- Una sola app Next.js (App Router) en TypeScript, que corre como un proceso de larga duración en un servicio web gratuito de Render, en una sola instancia.
+- `start` es `next start`: escucha en `0.0.0.0` y usa `PORT`.
+- Respaldo para la presentación: la misma app en el laptop (`pnpm build && pnpm start`) y el video.
+- El estado ficticio vive en memoria, en `globalThis`, es uno solo para todos los visitantes y se puede reiniciar.
 - Una sola ruta de API, `/api/demo`: `GET` devuelve el estado completo; `POST` recibe una acción y devuelve el estado.
 - La lógica de dominio es TypeScript puro en `src/domain/`, sin imports de Next, React, `src/app` ni `src/ui`. La interfaz dibuja el estado y envía acciones.
 - El vigilante es un motor de reglas determinista: `evaluate(payment, context) → { level, score, reasons[] }`.
@@ -26,6 +29,8 @@ La demo "Plata sin fronteras" corre en vivo, en un solo laptop, y tiene que func
 **Alternativas consideradas:**
 - Sitio estático sin servidor (la opción más simple): no tiene estado en el servidor, así que no hay registro de pagos real, ni reclamo por link entre dos teléfonos, ni vigilante en el servidor. Además, el camino a Jev en vivo necesitaría un servidor.
 - Frontend web y backend en Python (FastAPI): son dos proyectos y más código para conectarlos.
+- Correr solo en el laptop de la demo (la decisión anterior): otras personas no pueden abrirla desde sus dispositivos.
+- Un estado por navegador: aísla a cada visitante, pero agrega código y el spec lo deja fuera de alcance.
 - Un agente LLM con tools (o varios agentes) que decida u opere sobre los pagos: lo excluyen las reglas del reto y el spec §3. Los pasos del pago ya se conocen de antemano.
 
 **Consecuencias:**
@@ -36,11 +41,15 @@ La demo "Plata sin fronteras" corre en vivo, en un solo laptop, y tiene que func
   - el dominio y la interfaz se pueden construir en paralelo contra los tipos de `src/domain/types.ts`.
 - Se vuelve más difícil:
   - el estado se pierde al reiniciar el proceso y lo comparten todos los visitantes;
+  - el plan gratuito suspende el servicio tras 15 minutos sin tráfico, tarda cerca de un minuto en volver y puede reiniciarlo en cualquier momento;
+  - la demo en vivo depende de internet en el lugar;
   - no sirve para hosting serverless ni con varias instancias, porque cada una tendría su propio estado;
   - sin autenticación, quien alcance la ruta puede enviar acciones en nombre de cualquier usuario ficticio y ver todo el estado;
   - el plan solo valida `id` y `type` en la ruta, no el resto de cada acción;
   - pasar de la demo exige un ADR nuevo sobre persistencia, autenticación, aislamiento por usuario y validación de entradas.
 - Riesgo aceptado: las reglas solo detectan las señales escritas en ellas, y sus pesos se ajustan a los escenarios del guion, no a datos de fraude.
+- Riesgo aceptado (decisión del 2026-11-28): con una URL pública y un estado compartido, cualquiera que la tenga puede ver, cambiar o reiniciar la demo, incluso durante la presentación.
+- No verificado: no se ha hecho ningún despliegue. Falta comprobar la instalación con pnpm en Render y fijar la versión de Node: `engines: ">=24"` toma la más reciente y Render recomienda poner un límite superior.
 - No verificado: este ADR no comprobó contra la versión instalada de Next.js cómo se conserva `globalThis` entre recargas en desarrollo. Hay que probarlo al construir la ruta.
 
 **Referencias:**
@@ -48,3 +57,4 @@ La demo "Plata sin fronteras" corre en vivo, en un solo laptop, y tiene que func
 - [Plan de implementación](../superpowers/plans/2026-11-27-plata-sin-fronteras-demo.md): arquitectura, restricciones globales, desviación 1 y tareas 3 a 5
 - [Hoja de ruta de PRs](../hoja-de-ruta-prs.md)
 - [Planteamiento del reto](../reto-belo-plata-sin-fronteras.md), §04
+- Render, consultado el 2026-11-28: [plan gratuito](https://render.com/docs/free), [servicios web](https://render.com/docs/web-services) y [versión de Node](https://render.com/docs/node-version)
