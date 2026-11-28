@@ -85,6 +85,7 @@ export function seedState(): DemoState {
       trace: [],
       createdAt: NOW - daysAgo * DAY,
       pause: null,
+      heldAt: null,
     });
   }
 

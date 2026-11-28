@@ -64,6 +64,8 @@ export type Payment = {
   id: string; fromUserId: UserId; toKey: string; amount: Money; credited: Money | null;
   status: 'completed' | 'pending-claim' | 'awaiting-confirm' | 'paused' | 'held' | 'cancelled';
   watchdog: WatchdogResult; trace: TraceStep[]; createdAt: number; pause: PauseRecord | null;
+  /** Set when the payment is held and never cleared, so cancelling does not lift the hold. */
+  heldAt: number | null;
 };
 export type PendingClaim = {
   id: string; paymentId: string; toKey: string; amount: Money; otp: string; claimed: boolean;
