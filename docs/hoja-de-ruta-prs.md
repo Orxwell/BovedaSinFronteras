@@ -87,7 +87,7 @@ pnpm verify
 - Código, comentarios y commits en inglés; lo que lee la persona usuaria, en español.
 
 **No negociable:**
-- Ninguna IA mueve, congela ni libera plata. Una retención nunca mueve plata.
+- Ninguna IA mueve ni libera plata; sus juicios solo endurecen el control (retener un pago), mediante una política en código. Una retención nunca mueve plata.
 - La retención preventiva tras un reporte solo se pone en cola para revisión humana.
 - Solo datos ficticios. El repo es público.
 - Nada simulado se presenta como real o medido.
@@ -161,6 +161,9 @@ Aplica además el "Foco de revisión" del plan: cada falla de esa lista necesita
   - Orden de pasos `fx → watchdog → aml → debit → credit`; un pago completo suma 740 ms.
   - Montos inválidos, saldo insuficiente o llave desconocida: mensaje, sin pago y sin tocar saldos.
   - Una retención nunca se puede confirmar, pero **sí cancelar**. El plan se contradice aquí (su botón "Cancelar pago" no haría nada); manda el spec.
+  - Un pago en pausa no se puede confirmar sin responder la pregunta; solo se ejecutan con `confirm-payment` los pagos en `awaiting-confirm` ([ADR-001](adr/ADR-001-topologia.md)).
+  - Las respuestas a la pausa solo actúan sobre pagos en `paused`: una retención no se puede reabrir.
+  - Después de una retención, un nuevo envío del mismo remitente a la misma llave nace retenido, aunque el anterior se haya cancelado.
   - El contacto de confianza recibe aviso al retener.
 - **Coordinar:** `PAYMENT_STEPS`, estados del pago y estados de cada paso de la traza.
 - **Libertad:** funciones internas y redacción de los mensajes.
