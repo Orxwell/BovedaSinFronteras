@@ -1,6 +1,7 @@
 {
   "name": "boveda-sin-fronteras",
   "private": true,
+  "packageManager": "pnpm@11.29.0",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -11,7 +12,7 @@
     "start": "next start",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "next typegen && tsc --noEmit --incremental false",
-    "verify": "npm run typecheck && npm test && npm run build"
+    "verify": "pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {
     "next": "16.4.6",

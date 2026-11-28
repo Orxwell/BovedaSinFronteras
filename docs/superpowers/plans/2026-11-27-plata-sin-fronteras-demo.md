@@ -58,7 +58,9 @@ Un pago por reclamar se detiene antes del crédito, a los **540 ms**.
 - Una retención (`hold`) nunca mueve plata.
 - La retención preventiva tras un reporte solo se pone en cola para revisión humana.
 
-**Verificación:** `npm run verify`, que corre `typecheck`, `test` y `build`. Es el mismo comando en CI.
+**Verificación:** `pnpm verify`, que corre `typecheck`, `test` y `build`. Es el mismo comando en CI.
+
+**Gestor de paquetes (cambio del 2026-11-28):** se usa `pnpm`. En las tareas de abajo, leer `npm run <script>` como `pnpm <script>`, `npm test` como `pnpm test`, `npm install` como `pnpm add` (solo dependencias aprobadas), `npm ci` como `pnpm install --frozen-lockfile` y `package-lock.json` como `pnpm-lock.yaml`.
 
 **TypeScript que Node puede correr sin compilar:**
 - los imports relativos llevan la extensión `.ts`;
