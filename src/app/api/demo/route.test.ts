@@ -76,3 +76,43 @@ test('POST rejects requests from another origin', async () => {
 test('POST rejects oversized bodies', async () => {
   assert.equal((await post({ ...level, padding: 'x'.repeat(10_000) })).status, 413);
 });
+
+/** A 200 KiB body sent in 1 KiB chunks, which records how much of it was consumed. */
+function streamedPost(headers: Record<string, string> = {}) {
+  const seen = { pulls: 0, cancelled: false };
+  const body = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      if (++seen.pulls > 200) controller.close();
+      else controller.enqueue(new Uint8Array(1024));
+    },
+    cancel() {
+      seen.cancelled = true;
+    },
+  }, { highWaterMark: 0 });
+  // Node requires `duplex` for stream bodies; the DOM types do not declare it.
+  const init: RequestInit & { duplex: 'half' } = {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', host: 'demo.test', ...headers },
+    body,
+    duplex: 'half',
+  };
+  return { seen, response: POST(new Request(url, init)) };
+}
+
+test('POST stops reading a body as soon as it passes the limit', async () => {
+  const { seen, response } = streamedPost();
+  assert.equal((await response).status, 413);
+  assert.ok(seen.pulls <= 11, `read ${seen.pulls} chunks`);
+  assert.equal(seen.cancelled, true);
+});
+
+test('POST rejects a declared oversized body without reading it', async () => {
+  const { seen, response } = streamedPost({ 'content-length': '204800' });
+  assert.equal((await response).status, 413);
+  assert.equal(seen.pulls, 0);
+});
+
+test('POST measures the limit in bytes', async () => {
+  // 3,400 characters that take 3 bytes each: under 10,000 characters, over 10,000 bytes.
+  assert.equal((await post({ ...level, padding: '€'.repeat(3_400) })).status, 413);
+});
