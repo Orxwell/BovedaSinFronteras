@@ -26,7 +26,7 @@ Excepciones, según el plan: **PR-11** lo toma quien se libere primero y **PR-12
 Cada PR marca **su propia casilla** (`[x]`) en la misma rama, antes del merge. Si dos marcas chocan al actualizar la rama, se conservan ambas. La casilla de una meta se marca en el último PR que la completa.
 
 ### Meta 1: historia completa en vivo
-- [ ] PR-01 · Scaffold y verificación · P0
+- [x] PR-01 · Scaffold y verificación · P0
 - [ ] PR-02 · Estado, despacho y API · P0
 - [ ] PR-05 · Pagos, aviso, pausa y retención · P0
 - [ ] PR-06 · Pago por reclamar y momentos del guion · P0
@@ -76,13 +76,13 @@ Cada PR marca **su propia casilla** (`[x]`) en la misma rama, antes del merge. S
 git switch main && git pull --ff-only
 git switch -c <rama del PR>
 # ... trabajo ...
-npm run verify
+pnpm verify
 ```
 
 - Un PR por tarea, hacia `main`, con el título exacto de esta guía. Merge con **squash**.
-- Para el merge: `npm run verify` en verde (local y CI), revisión del otro ingeniero y casilla marcada.
+- Para el merge: `pnpm verify` en verde (local y CI), revisión del otro ingeniero y casilla marcada.
 - Revisiones rápidas: avisar al abrir el PR y revisar en unos 30 minutos.
-- `npm run verify` existe desde PR-01. Se usa `npm`, como fija el plan.
+- `pnpm verify` existe desde PR-01. **Desde el 2026-11-28 se usa `pnpm`, no `npm`** (reemplaza lo que fija el plan). La versión está en `packageManager` de `package.json`; si no tienes pnpm: `npm install -g pnpm@11.29.0`. Instalar con `pnpm install --frozen-lockfile`.
 - Código, comentarios y commits en inglés; lo que lee la persona usuaria, en español.
 
 **No negociable:**
@@ -110,7 +110,7 @@ Aplica además el "Foco de revisión" del plan: cada falla de esa lista necesita
 `chore/scaffold-verify` · Meta 1 · P0 · Sin dependencias · [Tarea 1](superpowers/plans/2026-11-27-plata-sin-fronteras-demo.md#tarea-1-scaffold-y-verificación-i1)
 
 - **Debe cumplir:**
-  - `npm run verify` corre typecheck, pruebas y build, y pasa también desde cero (`rm -rf .next`).
+  - `pnpm verify` corre typecheck, pruebas y build, y pasa también desde cero (`rm -rf .next`).
   - CI corre ese mismo comando en `push` y `pull_request`.
   - Dinero sin decimales flotantes, tasa ficticia de 4.000 COP por dólar y montos válidos solo si son enteros positivos.
 - **Coordinar:** `Money`, `formatMoney`, `FX_USD_COP`.
