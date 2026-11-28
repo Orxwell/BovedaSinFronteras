@@ -13,14 +13,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
           package-manager-cache: false
       # Node 26 ships without Corepack; install the version pinned in package.json.
-      - run: npm install --global "$(node -p "require('./package.json').packageManager")"
+      - shell: bash
+        run: |
+          pm="$(node -p "require('./package.json').packageManager")"
+          [[ "$pm" =~ ^pnpm@[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "unexpected packageManager: $pm" >&2; exit 1; }
+          npm install --global "$pm"
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify

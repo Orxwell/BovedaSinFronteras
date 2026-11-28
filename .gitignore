@@ -13,6 +13,7 @@ node_modules/
 .next/
 *.tsbuildinfo
 
-# Env files
-.env
-.env*.local
+# Env files and keys
+.env*
+!.env.example
+*.pem
