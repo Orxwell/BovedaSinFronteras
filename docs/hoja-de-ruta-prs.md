@@ -37,7 +37,7 @@ Cada PR marca **su propia casilla** (`[x]`) en la misma rama, antes del merge. S
 - [ ] **Meta 1 cumplida:** los momentos 1 a 4 corren seguidos en la interfaz en 3 minutos o menos, PR-12 está mergeado, PR-10 está mergeado o cortado, y el video está grabado
 
 ### Meta 2: vigilante
-- [ ] PR-03 · Motor de reglas · P0
+- [x] PR-03 · Motor de reglas · P0
 - [ ] PR-04 · Jev simulado y política de la pausa · P0
 - [ ] **Meta 2 cumplida:** las pruebas pasan, cada momento del guion cae en su nivel y el vigilante no importa nada del framework
 
