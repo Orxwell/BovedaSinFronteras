@@ -730,6 +730,7 @@ export function callContact(state: DemoState, userId: UserId): void;
 
 4. **Ejecución diferida.** `confirmPayment` ejecuta solo un pago en `awaiting-confirm` (nunca uno en `paused`; ADR-001, 2026-11-28): completa los pasos que faltan, en `done`. `cancelPayment` lo deja en `cancelled` sin mover plata. Ninguno de los dos actúa sobre pagos `held` ni sobre pagos ya terminados.
 5. **Respuestas a la pausa:**
+   - `answerPause` y `answerPauseText` solo actúan sobre un pago en `paused`; sobre cualquier otro estado no hacen nada (ADR-001, 2026-11-28).
    - `answerPause` y `answerPauseText` usan `decideAfterPause`.
    - `hold` hace lo mismo que el nivel `hold`.
    - `confirm` deja el pago en `awaiting-confirm` y agrega el mensaje "¿Seguro que quieres enviarlo?" con los botones Confirmar y Cancelar.

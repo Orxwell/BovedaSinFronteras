@@ -22,6 +22,7 @@ La demo "Plata sin fronteras" corre en vivo, debe abrirse desde el navegador de 
   - una pausa o una retención no mueve plata;
   - la persona confirma o cancela; liberar una retención queda fuera del alcance;
   - un pago en pausa no se puede confirmar sin responder la pregunta: si la respuesta lo permite, pasa a `awaiting-confirm`, y `confirm-payment` solo ejecuta pagos en ese estado;
+  - las respuestas a la pausa (botones o texto) solo actúan sobre pagos en `paused`: un pago retenido nunca vuelve a pausa ni a confirmación;
   - la retención preventiva tras un reporte solo se pone en cola para revisión humana.
 - Orden de los pasos del pago: `fx → watchdog → aml → debit → credit`.
   - Se desvía del spec, que dibuja el débito primero. Con ese orden, una pausa o retención ocurriría con la plata ya debitada.
