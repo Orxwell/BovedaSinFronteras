@@ -28,7 +28,7 @@ Cada PR marca **su propia casilla** (`[x]`) en la misma rama, antes del merge. S
 
 ### Meta 1: historia completa en vivo
 - [x] PR-01 · Scaffold y verificación · P0
-- [ ] PR-02 · Estado, despacho y API · P0
+- [x] PR-02 · Estado, despacho y API · P0
 - [ ] PR-05 · Pagos, aviso, pausa y retención · P0
 - [ ] PR-06 · Pago por reclamar y momentos del guion · P0
 - [ ] PR-10 · Reporte de estafa · P1
