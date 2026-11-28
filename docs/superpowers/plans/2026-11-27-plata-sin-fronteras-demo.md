@@ -728,11 +728,11 @@ export function callContact(state: DemoState, userId: UserId): void;
 | `pause` | Estado `paused`. Traza: `fx done`, `watchdog stopped`. Mensaje: `Un momento, {nombre}. Vas a mandar {monto} a "{holderMasked}".` + hasta 2 razones en el nivel de la persona + `¿Alguien te está pidiendo este pago por teléfono ahora mismo?` Botones "Sí" y "No"; "Llamar a {contacto}" si hay contacto de confianza. `expectsText: { type: 'pause-text', paymentId }`. |
 | `hold` | Estado `held`. Traza: `watchdog stopped`. Mensaje con los botones "Llamar a {contacto}" y "Cancelar pago". Aviso al contacto de confianza: `Pausamos un pago de {nombre} de {monto} que parece una estafa. Llámala.` |
 
-4. **Ejecución diferida.** `confirmPayment` ejecuta un pago en `awaiting-confirm` o `paused`: completa los pasos que faltan, en `done`. `cancelPayment` lo deja en `cancelled` sin mover plata. Ninguno de los dos actúa sobre pagos `held` ni sobre pagos ya terminados.
+4. **Ejecución diferida.** `confirmPayment` ejecuta solo un pago en `awaiting-confirm` (nunca uno en `paused`; ADR-001, 2026-11-28): completa los pasos que faltan, en `done`. `cancelPayment` lo deja en `cancelled` sin mover plata. Ninguno de los dos actúa sobre pagos `held` ni sobre pagos ya terminados.
 5. **Respuestas a la pausa:**
    - `answerPause` y `answerPauseText` usan `decideAfterPause`.
    - `hold` hace lo mismo que el nivel `hold`.
-   - `confirm` agrega el mensaje "¿Seguro que quieres enviarlo?" con los botones Confirmar y Cancelar.
+   - `confirm` deja el pago en `awaiting-confirm` y agrega el mensaje "¿Seguro que quieres enviarlo?" con los botones Confirmar y Cancelar.
    - `buttons` agrega "No te entendí bien. ¿Alguien te está pidiendo este pago por teléfono?" con los botones Sí y No, y deja el pago en `paused`.
    - `answerPauseText` guarda `payment.pause = { text, request, response, judgments, decision }`. El mensaje con el juicio lleva `jevLabel: true`.
 6. **Llamada al contacto.** `callContact` agrega "Llamando a {contacto}… (simulado)" en el chat de quien llama y "{nombre} te está llamando" en el del contacto.

@@ -1,8 +1,8 @@
 # ADR-001: Topología de la demo, una sola app con workflow controlado por código
 
 **Fecha:** 2026-11-28
-**Estado:** propuesto
-**Actualizado:** 2026-11-28 (hosting en Render)
+**Estado:** aceptado (2026-11-28)
+**Actualizado:** 2026-11-28 (hosting en Render; versión de Node, alcance de la IA y confirmación de pagos)
 
 **Contexto:**
 La demo "Plata sin fronteras" corre en vivo, debe abrirse desde el navegador de un computador, una tablet o un teléfono, y tiene que funcionar de punta a punta. La construyen dos personas en pocos días. El reto excluye los agentes que operan solos con la plata de la persona. Sin una topología fija, dominio, API e interfaz no se pueden repartir en paralelo.
@@ -10,16 +10,18 @@ La demo "Plata sin fronteras" corre en vivo, debe abrirse desde el navegador de 
 **Decisión:**
 - Una sola app Next.js (App Router) en TypeScript, que corre como un proceso de larga duración en un servicio web gratuito de Render, en una sola instancia.
 - `start` es `next start`: escucha en `0.0.0.0` y usa `PORT`.
+- Render usa Node 26, la misma versión del CI, fijada en `.node-version`. Comandos previstos: build `npm install -g pnpm@11.29.0 && pnpm install --frozen-lockfile && pnpm build`; arranque `pnpm start`.
 - Respaldo para la presentación: la misma app en el laptop (`pnpm build && pnpm start`) y el video.
 - El estado ficticio vive en memoria, en `globalThis`, es uno solo para todos los visitantes y se puede reiniciar.
 - Una sola ruta de API, `/api/demo`: `GET` devuelve el estado completo; `POST` recibe una acción y devuelve el estado.
 - La lógica de dominio es TypeScript puro en `src/domain/`, sin imports de Next, React, `src/app` ni `src/ui`. La interfaz dibuja el estado y envía acciones.
 - El vigilante es un motor de reglas determinista: `evaluate(payment, context) → { level, score, reasons[] }`.
 - No hay loop de agente con LLM ni multi-agente. El flujo es un workflow: el código controla los pasos.
-- La IA nunca mueve, congela ni libera plata:
+- La IA no mueve ni libera plata; sus juicios solo endurecen el control (retener un pago), mediante una política en código:
   - las reglas y una política en código deciden si un pago se pausa o se retiene (en la demo, la política también usa los juicios simulados de [ADR-002](ADR-002-proveedor-sdk-ia.md));
   - una pausa o una retención no mueve plata;
   - la persona confirma o cancela; liberar una retención queda fuera del alcance;
+  - un pago en pausa no se puede confirmar sin responder la pregunta: si la respuesta lo permite, pasa a `awaiting-confirm`, y `confirm-payment` solo ejecuta pagos en ese estado;
   - la retención preventiva tras un reporte solo se pone en cola para revisión humana.
 - Orden de los pasos del pago: `fx → watchdog → aml → debit → credit`.
   - Se desvía del spec, que dibuja el débito primero. Con ese orden, una pausa o retención ocurriría con la plata ya debitada.
@@ -45,12 +47,12 @@ La demo "Plata sin fronteras" corre en vivo, debe abrirse desde el navegador de 
   - la demo en vivo depende de internet en el lugar;
   - no sirve para hosting serverless ni con varias instancias, porque cada una tendría su propio estado;
   - sin autenticación, quien alcance la ruta puede enviar acciones en nombre de cualquier usuario ficticio y ver todo el estado;
-  - el plan solo valida `id` y `type` en la ruta, no el resto de cada acción;
+  - cada acción nueva necesita su validación en `src/domain/parse-action.ts` (desde PR-02 la ruta valida todos los campos);
   - pasar de la demo exige un ADR nuevo sobre persistencia, autenticación, aislamiento por usuario y validación de entradas.
 - Riesgo aceptado: las reglas solo detectan las señales escritas en ellas, y sus pesos se ajustan a los escenarios del guion, no a datos de fraude.
 - Riesgo aceptado (decisión del 2026-11-28): con una URL pública y un estado compartido, cualquiera que la tenga puede ver, cambiar o reiniciar la demo, incluso durante la presentación.
-- No verificado: no se ha hecho ningún despliegue. Falta comprobar la instalación con pnpm en Render y fijar la versión de Node: `engines: ">=24"` toma la más reciente y Render recomienda poner un límite superior.
-- No verificado: este ADR no comprobó contra la versión instalada de Next.js cómo se conserva `globalThis` entre recargas en desarrollo. Hay que probarlo al construir la ruta.
+- No verificado: no se ha hecho ningún despliegue. Falta comprobar los comandos de build y arranque en Render, y que la comparación de `Origin` con `Host` de la API funcione detrás de su proxy.
+- Verificado el 2026-11-28 con Next.js 16.4.6: el estado en `globalThis` se conserva cuando `dev` recarga la ruta.
 
 **Referencias:**
 - [Spec de la demo](../superpowers/specs/2026-11-27-plata-sin-fronteras-demo-design.md), §3, §5, §6.3, §6.5 y §6.9
