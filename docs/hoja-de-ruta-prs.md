@@ -163,6 +163,7 @@ Aplica además el "Foco de revisión" del plan: cada falla de esa lista necesita
   - Una retención nunca se puede confirmar, pero **sí cancelar**. El plan se contradice aquí (su botón "Cancelar pago" no haría nada); manda el spec.
   - Un pago en pausa no se puede confirmar sin responder la pregunta; solo se ejecutan con `confirm-payment` los pagos en `awaiting-confirm` ([ADR-001](adr/ADR-001-topologia.md)).
   - Las respuestas a la pausa solo actúan sobre pagos en `paused`: una retención no se puede reabrir.
+  - Después de una retención, un nuevo envío del mismo remitente a la misma llave nace retenido, aunque el anterior se haya cancelado.
   - El contacto de confianza recibe aviso al retener.
 - **Coordinar:** `PAYMENT_STEPS`, estados del pago y estados de cada paso de la traza.
 - **Libertad:** funciones internas y redacción de los mensajes.

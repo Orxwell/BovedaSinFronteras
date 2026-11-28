@@ -718,7 +718,7 @@ export function callContact(state: DemoState, userId: UserId): void;
 **Qué hace `sendPayment`:**
 
 1. **Validaciones.** Si `isValidMinor` es falso, el saldo no alcanza o la llave no existe, agrega un mensaje de Belo a quien envía y devuelve `null`. En ese caso no crea pago ni toca saldos.
-2. **Cálculo del vigilante.** Calcula `watchdog` y crea el pago. El crédito va en la `homeCurrency` de quien recibe y se convierte con `usdToCop` o `copToUsd` si hace falta.
+2. **Cálculo del vigilante.** Calcula `watchdog` y crea el pago. Si el remitente ya tiene un pago retenido a esa llave, aunque después lo haya cancelado, el nuevo nace `held` (ADR-001, 2026-11-28). El crédito va en la `homeCurrency` de quien recibe y se convierte con `usdToCop` o `copToUsd` si hace falta.
 3. **Según el nivel:**
 
 | Nivel | Qué pasa |
