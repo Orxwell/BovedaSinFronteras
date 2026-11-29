@@ -72,17 +72,18 @@ export function VoiceInput({ onText }: { onText: (text: string) => void }) {
 
   if (!available) return null;
   return (
-    <div className="voice">
-      <button type="button" className="mic" onClick={toggle}>
+    // A fragment: the composer's grid places the button beside the box and the notes under it.
+    <>
+      <button type="button" className="mic" onClick={toggle} data-listening={listening || undefined}>
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.75"
           strokeLinecap="round" aria-hidden="true">
           <rect x="9" y="3" width="6" height="11" rx="3" />
           <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
         </svg>
-        {listening ? 'Detener' : 'Hablar'}
+        <span className="mic-label">{listening ? 'Detener' : 'Hablar'}</span>
       </button>
       <p className="card-note" role="status">{failed ? 'No te escuché. Puedes escribir.' : ''}</p>
-      <p className="card-note">Tu navegador procesa el audio y puede enviarlo a su fabricante.</p>
-    </div>
+      <p className="card-note voice-note">Tu navegador procesa el audio y puede enviarlo a su fabricante.</p>
+    </>
   );
 }

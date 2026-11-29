@@ -52,16 +52,17 @@ function TextReply({ prompt, busy, onAction, guide }: {
     <form className="composer" onSubmit={submit} data-guide={guide.input || undefined}>
       {guide.input && guide.example && draft === '' && (
         <button type="button" className="example" onClick={() => setDraft(guide.example ?? '')}>
-          Usar el ejemplo: «{guide.example}»
+          <b>Usar ejemplo</b><span>«{guide.example}»</span>
         </button>
       )}
-      {/* Not for the code: spoken digits fail more, and codes should not be read aloud. */}
-      {prompt.expectsText?.type === 'pause-text' && <VoiceInput onText={(text) => setDraft(text.slice(0, MAX_CHARS))} />}
+      {/* Box, microphone and send share one grid; the voice notes span the row under them. */}
       <div className="composer-row">
         <input value={draft} onChange={(event) => setDraft(event.target.value)}
-          aria-label={code ? 'Código' : 'Tu respuesta'} placeholder={code ? 'Escribe el código…' : 'Escribe aquí…'}
+          aria-label={code ? 'Código' : 'Tu respuesta'} placeholder={code ? '4 dígitos' : 'Escribe aquí…'}
           inputMode={code ? 'numeric' : 'text'} autoComplete="off" maxLength={MAX_CHARS} />
-        <button type="submit" disabled={busy || draft.trim() === ''}>Enviar</button>
+        {/* Not for the code: spoken digits fail more, and codes should not be read aloud. */}
+        {prompt.expectsText?.type === 'pause-text' && <VoiceInput onText={(text) => setDraft(text.slice(0, MAX_CHARS))} />}
+        <button type="submit" className="send" disabled={busy || draft.trim() === ''}>Enviar</button>
       </div>
     </form>
   );
