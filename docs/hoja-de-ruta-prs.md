@@ -87,7 +87,7 @@ pnpm verify
 - Código, comentarios y commits en inglés; lo que lee la persona usuaria, en español.
 
 **No negociable:**
-- Ninguna IA mueve ni libera plata; sus juicios solo endurecen el control (retener un pago), mediante una política en código. Una retención nunca mueve plata.
+- Ninguna IA mueve ni libera plata; sus juicios pueden retener un pago o devolver la decisión a la persona, que siempre confirma, mediante una política en código. Una retención nunca mueve plata.
 - La retención preventiva tras un reporte solo se pone en cola para revisión humana.
 - Solo datos ficticios. El repo es público.
 - Nada simulado se presenta como real o medido.
