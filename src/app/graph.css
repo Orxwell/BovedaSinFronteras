@@ -12,7 +12,7 @@
 .route-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .ms { color: #b9c9c3; font-size: 0.75rem; }
 .ms b { display: block; color: #d5fc65; font-size: 2.25rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
-.route-tag { padding: 7px 14px; background: #2c4a41; border-radius: 999px; color: #eef3e9; font-size: 0.8rem; font-weight: 800; transition: background-color 300ms; }
+.route-tag { padding: 7px 14px; background: #2c4a41; border-radius: 999px; color: #eef3e9; font-size: 0.8rem; font-weight: 800; transition: background-color 300ms, color 300ms; }
 .route-tag[data-status='completed'] { background: #d5fc65; color: #122d28; }
 .route-tag[data-status='paused'], .route-tag[data-status='held'], .route-tag[data-status='awaiting-confirm'] { background: #f6c453; color: #1b1503; }
 

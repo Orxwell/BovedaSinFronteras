@@ -71,8 +71,8 @@ export function JevPanel({ state, payment, ready }: { state: DemoState; payment:
       </div>
       {pause && !pause.response && <p className="jev-note">Sin coincidencia en el guion: no hay respuesta de Jev.</p>}
       {line && <p className="decision" role="status" data-tone={tone} data-late={judged || undefined} style={after}>{line}</p>}
-      {/* The judgment in the line above is labelled wherever it shows. */}
-      {judged && <p className="jev-note" data-late style={after}>{JEV_LABEL}</p>}
+      {/* With the answers from the first moment: every judgment on screen carries the label. */}
+      {judged && <p className="jev-note jev-legend">{JEV_LABEL}</p>}
     </section>
   );
 }
