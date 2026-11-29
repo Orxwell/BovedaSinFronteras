@@ -27,7 +27,7 @@
   display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: center;
   gap: clamp(32px, 6vw, 80px); padding-block: clamp(32px, 7vw, 88px) clamp(48px, 8vw, 104px);
 }
-.l-hero h1 { max-width: 17ch; font-size: clamp(2.3rem, 5.2vw, 3.9rem); font-weight: 800; }
+.l-hero h1 { max-width: 20ch; font-size: clamp(2rem, 4.2vw, 3.2rem); font-weight: 800; }
 .lead { max-width: 46ch; margin: 22px 0 30px; color: var(--muted); font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.55; }
 .hero-note { margin-top: 14px; color: var(--muted); font-size: 0.9rem; }
 

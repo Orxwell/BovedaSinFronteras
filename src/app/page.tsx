@@ -5,7 +5,7 @@ import './landing.css';
 
 export const metadata: Metadata = {
   title: 'Bóveda Sin Fronteras',
-  description: 'Enviar USDC al celular de tu familia, aunque no tenga banco, y frenar estafas preguntando antes de bloquear.',
+  description: 'Prototipo para el reto «Plata sin fronteras» de Belo: envíos entre países para quien no tiene banco, con un vigilante contra estafas.',
 };
 
 // Every sentence on this page is fixed copy, short enough to read in a minute or two.
@@ -60,13 +60,14 @@ export default function Landing() {
       <main>
         <section className="l-hero">
           <div className="l-hero-copy">
-            <h1>Plata para tu familia, aunque no tenga banco. Y sin caer en estafas.</h1>
+            <h1>Envíos entre países para quien no tiene banco, con un vigilante contra estafas.</h1>
             <p className="lead">
-              Andrés envía USDC desde Chile al celular de su mamá en Colombia. Si ella no tiene cuenta, la plata la espera.
-              Si alguien la presiona para mandarla, la app pregunta antes de bloquear.
+              Prototipo para el reto «Plata sin fronteras» de Belo. La demo recorre una historia de punta a punta: Andrés, en
+              Chile, le envía USDC a su mamá Rosa, en Colombia, que nunca tuvo cuenta. Después, un falso asesor intenta
+              quitarle la plata y la app lo frena.
             </p>
             <a className="l-cta" href="/demo">Probar la demo</a>
-            <p className="hero-note">Guiada paso a paso, unos 3 minutos. Datos ficticios.</p>
+            <p className="hero-note">La demo es guiada y dura unos 3 minutos. Todos los datos son ficticios.</p>
           </div>
           <ScamMoment />
         </section>
