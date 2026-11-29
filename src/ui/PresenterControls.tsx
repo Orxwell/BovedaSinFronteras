@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import type { ActionBody, BeatId } from '../domain/types.ts';
 
 const BEATS: { beat: BeatId; short: string; label: string }[] = [
@@ -11,9 +12,12 @@ const BEATS: { beat: BeatId; short: string; label: string }[] = [
 ];
 const CONFIRM_MS = 4000;
 
-/** The moments of the script, the one tapped last highlighted, and a reset that takes two taps. */
-export function PresenterControls({ busy, onAction }: {
-  busy: boolean; onAction: (body: ActionBody) => void;
+/**
+ * The moments of the script, the one tapped last highlighted, and a reset that takes two taps.
+ * With `guide`, the guide takes the place of the moments.
+ */
+export function PresenterControls({ busy, onAction, guide }: {
+  busy: boolean; onAction: (body: ActionBody) => void; guide?: ReactNode;
 }) {
   // Reset wipes the state everyone shares, so it takes a second tap.
   const [confirming, setConfirming] = useState(false);
@@ -33,7 +37,7 @@ export function PresenterControls({ busy, onAction }: {
 
   return (
     <nav className="controls" aria-label="Controles del presentador">
-      <div className="moments">
+      {guide ?? <div className="moments">
         {BEATS.map(({ beat, short, label }) => (
           <button key={beat} type="button" disabled={busy} aria-label={label} data-current={last === beat || undefined}
             onClick={() => { setConfirming(false); setLast(beat); onAction({ type: 'beat', beat }); }}>
@@ -41,7 +45,7 @@ export function PresenterControls({ busy, onAction }: {
             <span className="narrow">{short}</span>
           </button>
         ))}
-      </div>
+      </div>}
       <button type="button" className="reset" disabled={busy} data-confirming={confirming || undefined}
           aria-label={confirming ? 'Confirmar reinicio' : 'Reiniciar'} title="Reiniciar" onClick={reset}>
           {confirming ? (

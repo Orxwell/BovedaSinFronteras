@@ -109,6 +109,23 @@ button:disabled { cursor: default; opacity: 0.55; }
 .reset[data-confirming] { background: var(--amber); color: var(--on-amber); }
 .narrow, .tabs { display: none; }
 
+/* ---------- guide ---------- */
+.guide { flex: 1; display: flex; align-items: center; gap: 12px; max-width: 860px; margin: 0 auto; padding: 6px 6px 6px 8px; background: var(--forest); border-radius: 18px; color: var(--on-forest); }
+.guide-count { display: grid; place-items: center; min-width: 44px; height: 44px; background: var(--volt); border-radius: 13px; color: var(--on-volt); font-size: 1.05rem; font-weight: 800; }
+.guide-count small { font-size: 0.7rem; font-weight: 700; opacity: 0.7; }
+.guide-body { flex: 1; min-width: 0; animation: rise 350ms ease both; }
+.guide-body b { display: block; font-size: 0.9rem; }
+.guide-body p { color: var(--forest-muted); font-size: 0.8rem; line-height: 1.35; }
+.guide-next { min-height: 40px; padding: 8px 18px; background: var(--volt); border-radius: 999px; color: var(--on-volt); font-weight: 800; white-space: nowrap; }
+.mode { min-height: 40px; padding: 0 14px; background: var(--surface); border-radius: 999px; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+@keyframes beckon { 0%, 100% { box-shadow: 0 0 0 0 rgb(213 252 101 / 0); } 50% { box-shadow: 0 0 0 6px rgb(213 252 101 / 0.9); } }
+[data-guide] { animation: beckon 1.6s ease-in-out infinite; }
+button[data-guide] { outline: 2px solid var(--ink); outline-offset: 2px; }
+.composer[data-guide] { border-radius: 16px; }
+.view[data-guide] { border-radius: var(--radius); }
+/* One line, so the question above keeps its room; the full phrase lands in the box when tapped. */
+.example { width: 100%; min-height: 0; margin-bottom: 6px; padding: 6px 10px; overflow: hidden; background: var(--raised); border: 1px dashed var(--muted); border-radius: 12px; color: var(--ink); font-size: 0.7em; font-weight: 600; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+
 /* ---------- phone ---------- */
 .phone {
   flex: 1;
@@ -215,7 +232,7 @@ button:disabled { cursor: default; opacity: 0.55; }
 /* Too narrow for the moments beside the brand: they go to their own row. */
 @media (max-width: 1180px) {
   .topbar { flex-wrap: wrap; gap: 8px; }
-  .controls { flex-basis: 100%; }
+  .controls { flex-basis: 100%; order: 3; }
 }
 
 @media (max-width: 899px) {
@@ -225,7 +242,10 @@ button:disabled { cursor: default; opacity: 0.55; }
   .brand { gap: 7px; font-size: 0.95rem; }
   .brand i { width: 26px; height: 26px; }
   .controls { flex-basis: 100%; }
-  .moments { max-width: none; }
+  .moments, .guide { max-width: none; }
+  .guide { gap: 8px; padding: 6px; }
+  .guide-count { min-width: 38px; height: 38px; }
+  .guide-body p { font-size: 0.76rem; }
   .moments button { padding-inline: 0; font-size: 0.95rem; }
   .views { display: flex; flex-direction: column; }
   .view { display: none; flex: 1; overflow-y: auto; }
