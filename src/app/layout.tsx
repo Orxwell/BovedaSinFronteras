@@ -1,7 +1,6 @@
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import './globals.css';
-import './graph.css';
 
 // Manrope (SIL Open Font License, see fonts/OFL.txt), served from this app: no request to a font service.
 const manrope = localFont({

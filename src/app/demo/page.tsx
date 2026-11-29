@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import '../graph.css';
 import { Chat } from '../../ui/Chat.tsx';
 import { Guide } from '../../ui/Guide.tsx';
 import { currentStep, highlightFor } from '../../ui/guide-logic.ts';
