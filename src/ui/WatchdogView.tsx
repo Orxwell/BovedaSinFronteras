@@ -45,6 +45,16 @@ export function JevPanel({ state, payment, ready }: { state: DemoState; payment:
       <h3 className="eyebrow">Jev (simulado)</h3>
       {pause ? <p className="quote">“{pause.text}”</p>
         : <p className="jev-empty">Jev solo entra cuando la persona responde con sus palabras.</p>}
+      {pause && pause.signals.length > 0 && (
+        <ul className="jev-signals" aria-label="Lo que entendió">
+          {pause.signals.map((signal) => (
+            <li key={signal.id} data-negated={signal.negated || undefined}>
+              <span>{signal.label}</span>
+              <b>{signal.negated ? 'descartado: hay una negación' : signal.effect}</b>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="jev-rows" data-dim={!judged || undefined}>
         {rows.map((row, i) => {
           const start = FIRST_BAR + i * BAR_GAP;
@@ -69,7 +79,7 @@ export function JevPanel({ state, payment, ready }: { state: DemoState; payment:
           );
         })}
       </div>
-      {pause && !pause.response && <p className="jev-note">Sin coincidencia en el guion: no hay respuesta de Jev.</p>}
+      {pause && !pause.response && <p className="jev-note">No hay señales suficientes para juzgar: la persona responde con los botones.</p>}
       {line && <p className="decision" role="status" data-tone={tone} data-late={judged || undefined} style={after}>{line}</p>}
       {/* With the answers from the first moment: every judgment on screen carries the label. */}
       {judged && <p className="jev-note jev-legend">{JEV_LABEL}</p>}

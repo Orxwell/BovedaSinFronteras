@@ -44,7 +44,7 @@ function scamAnswer(choice: ScamType, p: number): ChoiceAnswer {
 }
 
 /** A score answer: `score` and `confidence` follow from the probability of each level. */
-function scoreAnswer(levels: string[], probabilities: number[]): ScoreAnswer {
+export function scoreAnswer(levels: string[], probabilities: number[]): ScoreAnswer {
   const mode = probabilities.indexOf(Math.max(...probabilities));
   const middle = (levels.length - 1) / 2;
   const spread = probabilities.reduce((sum, p, i) => sum + p * Math.abs(i - mode), 0);
@@ -58,7 +58,7 @@ function scoreAnswer(levels: string[], probabilities: number[]): ScoreAnswer {
   };
 }
 
-const answered = (answers: SystemOneResponse['answers']): SystemOneResponse =>
+export const answered = (answers: SystemOneResponse['answers']): SystemOneResponse =>
   ({ model: 'jev-1.14.0', answers, usage: { input_tokens: 0, output_tokens: 0 } });
 
 const pauseAnswers = (impersonation: number, scam: ChoiceAnswer, pressure: number[]) => answered({

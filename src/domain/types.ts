@@ -55,9 +55,12 @@ export type SystemOneResponse = {
 
 export type PauseJudgments = { impersonation: number; scamType: ScamType; scamTypeP: number; pressure: number };
 export type PauseDecision = 'hold' | 'confirm' | 'buttons';
+export type DetectedSignal = { id: string; label: string; effect: string; negated: boolean };
 export type PauseRecord = {
   text: string; request: SystemOneRequest; response: SystemOneResponse | null;
   judgments: PauseJudgments | null; decision: PauseDecision;
+  /** What the simulated reading understood, in fixed phrases. */
+  signals: DetectedSignal[];
 };
 
 export type Payment = {
