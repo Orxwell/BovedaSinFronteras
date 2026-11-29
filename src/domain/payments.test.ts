@@ -372,7 +372,7 @@ test('an open pause stops another send to the same key', () => {
   // Another key and another sender are not affected.
   assert.ok(sendPayment(state, notice()));
   assert.ok(sendPayment(state, { fromUserId: 'andres', toKey: '@seguridad.belo', amount: { currency: 'USD', minor: 1_000 } }));
-  cancelPayment(state, payment.id);
+  answerPause(state, payment.id, 'no');
   assert.ok(sendPayment(state, cop(1_000)));
 });
 
@@ -388,9 +388,48 @@ test('a waiting payment cannot run while another to the same key is paused', () 
   assert.deepEqual(money(state), before);
   assert.match(last(state, 'rosa').text, /Primero responde/);
   assert.deepEqual(labels(last(state, 'rosa')), ['Confirmar', 'Cancelar']);
-  cancelPayment(state, open.id);
+  answerPause(state, open.id, 'no');
   confirmPayment(state, waiting.id);
   assert.equal(waiting.status, 'completed');
+});
+
+test('cancelling an unanswered pause locks the key for that sender', () => {
+  const { state, payment } = paused();
+  answerPauseText(state, payment.id, 'hola cómo estás'); // not understood: still unanswered
+  cancelPayment(state, payment.id);
+  assert.equal(payment.status, 'cancelled');
+  assert.equal(payment.abandonedPauseAt, NIGHT);
+  assert.match(last(state, 'rosa').text, /No salió nada.*no enviaremos más a esta cuenta/);
+  state.now = MORNING;
+  const before = { money: money(state), payments: state.payments.length };
+  assert.equal(sendPayment(state, cop(1_000)), null);
+  assert.deepEqual({ money: money(state), payments: state.payments.length }, before);
+  assert.match(last(state, 'rosa').text, /^No enviamos nada\..*bloqueada/);
+  // Another key and another sender are not affected.
+  assert.ok(sendPayment(state, notice()));
+  assert.ok(sendPayment(state, { fromUserId: 'andres', toKey: '@seguridad.belo', amount: { currency: 'USD', minor: 1_000 } }));
+});
+
+test('cancelling after answering the pause does not lock the key', () => {
+  const { state, payment } = paused();
+  answerPause(state, payment.id, 'no');
+  cancelPayment(state, payment.id);
+  assert.equal(payment.abandonedPauseAt, null);
+  assert.equal(last(state, 'rosa').text, 'Cancelamos el pago. No salió nada de tu plata.');
+  assert.ok(sendPayment(state, cop(1_000)));
+});
+
+test('a waiting payment to a locked key is cancelled instead of run', () => {
+  const state = registeredRosa();
+  const waiting = send(state, cop(150_000));
+  waiting.status = 'awaiting-confirm'; // as left by a "No" to the pause question
+  const dropped = send(state, cop(880_000));
+  cancelPayment(state, dropped.id);
+  const before = money(state);
+  confirmPayment(state, waiting.id);
+  assert.equal(waiting.status, 'cancelled');
+  assert.deepEqual(money(state), before);
+  assert.match(last(state, 'rosa').text, /^No enviamos nada\..*bloqueada/);
 });
 
 test('a key confirmed by compliance holds the first payment', () => {

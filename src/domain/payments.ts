@@ -60,6 +60,12 @@ const hasOpenPause = (state: DemoState, fromUserId: UserId, toKey: string): bool
   state.payments.some((p) => p.fromUserId === fromUserId && p.toKey === toKey && p.status === 'paused');
 const ANSWER_FIRST = 'Primero responde la pregunta sobre tu pago anterior a esta cuenta.';
 
+// A pause cancelled without an answer locks the key until the demo is reset.
+const isLocked = (state: DemoState, fromUserId: UserId, toKey: string): boolean => state.payments.some(
+  (p) => p.fromUserId === fromUserId && p.toKey === toKey && p.abandonedPauseAt !== null,
+);
+const LOCKED = 'Cancelaste un pago a esta cuenta sin responder la pregunta, así que quedó bloqueada.';
+
 const trustedContact = (state: DemoState, user: User): User | null =>
   user.trustedContactId === null ? null : getUser(state, user.trustedContactId);
 
@@ -220,7 +226,10 @@ export function sendPayment(state: DemoState, intent: PaymentIntent): Payment | 
   if (amount.minor > sender.balances[amount.currency]) return rejected('No tienes saldo suficiente.');
   const owner = key.ownerId === null ? null : getUser(state, key.ownerId);
   // After a hold the new payment is born held instead, which also moves nothing.
-  if (!heldBefore(state, fromUserId, toKey) && hasOpenPause(state, fromUserId, toKey)) return rejected(ANSWER_FIRST);
+  if (!heldBefore(state, fromUserId, toKey)) {
+    if (isLocked(state, fromUserId, toKey)) return rejected(LOCKED);
+    if (hasOpenPause(state, fromUserId, toKey)) return rejected(ANSWER_FIRST);
+  }
   // Rounding down must never take money that arrives as nothing.
   if (owner && convert(amount, owner.homeCurrency).minor === 0) return rejected('El monto es demasiado pequeño.');
 
@@ -229,6 +238,7 @@ export function sendPayment(state: DemoState, intent: PaymentIntent): Payment | 
     // A reset restarts the sequence: the random part stops an old button from acting on a new payment.
     id: `${nextId(state, 'pay')}-${crypto.randomUUID()}`, fromUserId, toKey, amount: { ...amount }, credited: null,
     status: 'awaiting-confirm', watchdog, trace: [], createdAt: state.now, pause: null, heldAt: null,
+    abandonedPauseAt: null,
   };
   state.payments.push(payment);
 
@@ -254,7 +264,10 @@ export function confirmPayment(state: DemoState, paymentId: string): void {
   // Another payment to this key may have been held while this one waited.
   const { fromUserId, toKey } = payment;
   if (heldBefore(state, fromUserId, toKey)) hold(state, payment, { lead: HELD_AGAIN });
-  else if (hasOpenPause(state, fromUserId, toKey)) {
+  else if (isLocked(state, fromUserId, toKey)) {
+    payment.status = 'cancelled';
+    pushMessage(state, fromUserId, { text: `No enviamos nada. ${LOCKED}` });
+  } else if (hasOpenPause(state, fromUserId, toKey)) {
     awaitConfirmation(state, payment, `No enviamos todavía. ${ANSWER_FIRST}`, 'Confirmar');
   } else execute(state, payment);
 }
@@ -264,7 +277,12 @@ export function cancelPayment(state: DemoState, paymentId: string): void {
   const { status } = payment;
   if (status !== 'awaiting-confirm' && status !== 'paused' && status !== 'held') return;
   payment.status = 'cancelled';
-  pushMessage(state, payment.fromUserId, { text: 'Cancelamos el pago. No salió nada de tu plata.' });
+  let text = 'Cancelamos el pago. No salió nada de tu plata.';
+  if (status === 'paused') {
+    payment.abandonedPauseAt = state.now;
+    text += ' Por tu seguridad, no enviaremos más a esta cuenta.';
+  }
+  pushMessage(state, payment.fromUserId, { text });
 }
 
 function applyDecision(state: DemoState, payment: Payment, decision: PauseDecision, jevLabel = false): void {

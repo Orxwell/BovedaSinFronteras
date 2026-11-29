@@ -66,6 +66,8 @@ export type Payment = {
   watchdog: WatchdogResult; trace: TraceStep[]; createdAt: number; pause: PauseRecord | null;
   /** Set when the payment is held and never cleared, so cancelling does not lift the hold. */
   heldAt: number | null;
+  /** Set when a pause is cancelled without an answer: the key stays locked for the sender. */
+  abandonedPauseAt: number | null;
 };
 /** How far the receiver got: it keeps opening the link and sending the code from repeating. */
 export type ClaimStage = 'link-sent' | 'asked-level' | 'code-sent';
