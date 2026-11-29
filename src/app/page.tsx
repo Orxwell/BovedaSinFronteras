@@ -35,7 +35,7 @@ export default function Page() {
   return (
     <main className="stage">
       <header className="stage-head">
-        <h1>Plata sin fronteras</h1>
+        <h1>Bóveda Sin Fronteras</h1>
         <p>Demo con datos ficticios</p>
       </header>
       <p className="notice" role="status">{offline ? 'Sin conexión. Reintentando…' : ''}</p>
