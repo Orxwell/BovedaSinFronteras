@@ -1,0 +1,47 @@
+/* The payment column: route, deferred settlement and the watchdog view. */
+:root { --pending: #a86a00; }
+@media (prefers-color-scheme: dark) { :root { --pending: #e0a43a; } }
+
+.payment { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 0.875rem; }
+.route-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: var(--muted); }
+.route-head b { color: var(--ink); font-size: 1.875rem; }
+.route-tag { padding: 3px 12px; background: var(--sunken); border-radius: 999px; color: var(--ink); font-weight: 700; }
+.route-tag[data-status='completed'] { background: var(--accent-soft); }
+.route-tag[data-status='paused'], .route-tag[data-status='held'], .route-tag[data-status='awaiting-confirm'] { background: var(--pending-soft); }
+
+.route { position: relative; }
+.route::before { content: ''; position: absolute; top: 17px; right: 10%; left: 10%; height: 2px; background: var(--line); }
+.route ol { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); list-style: none; }
+.route li { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.8rem; font-weight: 600; line-height: 1.2; text-align: center; }
+.route i { display: grid; place-items: center; width: 36px; height: 36px; background: var(--surface); border: 2px dashed var(--muted); border-radius: 50%; font-style: normal; font-weight: 700; }
+.route [data-status='idle'] i { border-color: var(--line); border-style: solid; }
+.route [data-status='done'] i { background: var(--accent); border: 2px solid var(--accent); color: var(--on-accent); }
+.route [data-status='stopped'] i { background: var(--pending-soft); border: 3px solid var(--pending); }
+.route small { color: var(--muted); font-weight: 500; }
+/* The dot that travels the route, drawn as a ring around the node it is heading to. */
+.packet { position: absolute; top: -3px; width: 42px; height: 42px; margin-left: -21px; border: 2px solid var(--accent); border-radius: 50%; transition-property: left; transition-timing-function: linear; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.settlement p { color: var(--muted); font-size: 0.75rem; }
+.settlement-lane { position: relative; height: 10px; }
+.settlement-lane::before { content: ''; position: absolute; top: 4px; right: 0; left: 0; border-top: 2px dashed var(--line); }
+.settlement-lane span { position: absolute; top: 0; left: calc(100% - 10px); width: 10px; height: 10px; background: var(--accent); border-radius: 50%; animation: settle 6s linear; }
+@keyframes settle { from { left: 0; } }
+
+.watchdog { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.watchdog-tabs { display: flex; padding: 3px; background: var(--sunken); border-radius: 999px; }
+.watchdog-tabs button { flex: 1; min-height: 32px; padding: 4px; background: transparent; border-color: transparent; border-radius: 999px; color: var(--muted); font-weight: 500; }
+.watchdog-tabs button[aria-pressed='true'] { background: var(--surface); border-color: var(--line); color: var(--ink); font-weight: 700; }
+.watchdog-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
+.reasons { list-style: none; }
+.reasons li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.reasons .score { font-size: 0.95rem; font-weight: 700; }
+.quote { padding: 7px 10px; background: var(--accent-soft); border-radius: 12px; overflow-wrap: anywhere; }
+.watchdog dl div { padding: 5px 0; border-top: 1px solid var(--line); }
+.watchdog dt { color: var(--muted); font-size: 0.8rem; }
+.watchdog dd { font-weight: 700; }
+.jev-note, .jev-empty { color: var(--muted); font-size: 0.75rem; }
+.jev-empty { font-size: 0.875rem; }
+.decision { padding: 9px 12px; background: var(--pending-soft); border: 2px solid var(--pending); border-radius: 14px; font-size: 1rem; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) { .settlement-lane span { animation: none; } }

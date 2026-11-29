@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import './globals.css';
+import './graph.css';
 
 export const metadata = { title: 'Bóveda Sin Fronteras' };
 
