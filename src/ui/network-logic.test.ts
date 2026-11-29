@@ -4,9 +4,10 @@ import { dispatch } from '../domain/actions.ts';
 import { REASON_COPY } from '../domain/copy.ts';
 import { seedState } from '../domain/seed.ts';
 import type { ActionBody, DemoState, Payment } from '../domain/types.ts';
+import { hasOpenDecision } from './chat-logic.ts';
 import { graphPayment } from './graph-logic.ts';
 import {
-  RULE_IDS, gateView, hasOpenDecision, jevRows, levelText, ruleStateAt, ruleTimeline, rulesPhaseMs, scoreAt,
+  RULE_IDS, gateView, jevRows, levelText, ruleStateAt, ruleTimeline, rulesPhaseMs, scoreAt,
   stepPhaseMs,
 } from './network-logic.ts';
 
@@ -124,12 +125,14 @@ test('Jev rows without a match keep the questions and no answers', () => {
   assert.ok(rows[0].question.startsWith('¿`text` indica'));
 });
 
-test('an open payment decision: a pause or a confirmation, until it is answered', () => {
+test('the balance steps aside while the current message waits for an answer', () => {
   assert.equal(hasOpenDecision(paused().chats.rosa), true);
   assert.equal(hasOpenDecision(purchase().chats.rosa), true);
-  assert.equal(hasOpenDecision(say(paused(), 'me llamó uno de Belo diciendo que mi cuenta estaba en peligro').chats.rosa), false);
-  // Without a match the question comes back.
-  assert.equal(hasOpenDecision(say(paused(), 'no sé qué decir').chats.rosa), true);
+  // Where to keep the money just received.
+  assert.equal(hasOpenDecision(claimed().chats.rosa), true);
+  // A call to the contact adds messages; the question is still the current one.
+  assert.equal(hasOpenDecision(tap(paused(), 'rosa', 'Llamar a Andrés').chats.rosa), true);
+  assert.equal(hasOpenDecision(sent().chats.andres), false);
   assert.equal(hasOpenDecision(second().chats.andres), false);
-  assert.equal(hasOpenDecision(claimed().chats.rosa), false);
+  assert.equal(hasOpenDecision(seedState().chats.rosa), false);
 });

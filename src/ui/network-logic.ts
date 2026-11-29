@@ -1,7 +1,7 @@
 // The rule network and the Jev panel: timings and states, kept free of React so they can be tested.
 import { PAUSE_POLICY } from '../domain/policy.ts';
 import type {
-  ChatMessage, Payment, ReasonId, SystemOneRequest, SystemOneResponse, TraceStep, WatchdogLevel, WatchdogReason,
+  Payment, ReasonId, SystemOneRequest, SystemOneResponse, TraceStep, WatchdogLevel, WatchdogReason,
 } from '../domain/types.ts';
 import { WATCHDOG_CONFIG } from '../domain/watchdog.ts';
 import { decimal, formatAnswer, percent } from './graph-logic.ts';
@@ -17,7 +17,7 @@ export const SLOW_MOTION = 4;
  * keeps showing only the simulated time of the step.
  */
 export const RULE_TIMING = {
-  stagger: 70, travel: 380, flash: 160, chargeBase: 450, chargePerPoint: 28, out: 320, tail: 80,
+  stagger: 70, travel: 380, flash: 160, chargeBase: 450, chargePerPoint: 28, out: 320, toGate: 300,
 } as const;
 
 export type RuleTiming = {
@@ -37,7 +37,10 @@ export function ruleTimeline(reasons: WatchdogReason[]): RuleTiming[] {
 }
 
 export const rulesPhaseMs = (timeline: RuleTiming[]): number =>
-  Math.max(...timeline.map(({ end }) => end)) + RULE_TIMING.tail;
+  lastSignal(timeline) + RULE_TIMING.toGate;
+
+/** When the last signal reaches the score; then it goes on to the threshold. */
+export const lastSignal = (timeline: RuleTiming[]): number => Math.max(...timeline.map(({ end }) => end));
 
 export type RuleState = 'idle' | 'checking' | 'charging' | 'on' | 'off';
 
@@ -118,11 +121,4 @@ export function jevRows(request: SystemOneRequest, response: SystemOneResponse |
     return { ...row, threshold, share, value: percent(share), criteria,
       crosses: threshold !== null && share >= threshold, full };
   });
-}
-
-/** A payment decision waits in this chat: a pause to answer or a payment to confirm. */
-export function hasOpenDecision(messages: ChatMessage[]): boolean {
-  return messages.some(({ answered, buttons, expectsText }) => !answered && (
-    expectsText?.type === 'pause-text'
-    || buttons.some(({ action }) => action.type === 'pause-answer' || action.type === 'confirm-payment')));
 }

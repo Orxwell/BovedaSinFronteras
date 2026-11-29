@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Chat } from '../ui/Chat.tsx';
-import { hasUnseen } from '../ui/chat-logic.ts';
+import { hasOpenDecision, hasUnseen } from '../ui/chat-logic.ts';
 import { PaymentGraph } from '../ui/PaymentGraph.tsx';
 import { Phone } from '../ui/Phone.tsx';
 import { PresenterControls } from '../ui/PresenterControls.tsx';
@@ -27,7 +27,7 @@ export default function Page() {
 
   const phone = (id: 'andres' | 'rosa') => state && (
     <div className="view" data-view={id} data-active={tab === id || undefined}>
-      <Phone user={state.users[id]} busy={busy} onAction={send}>
+      <Phone user={state.users[id]} busy={busy} deciding={hasOpenDecision(state.chats[id])} onAction={send}>
         <Chat messages={state.chats[id]} users={state.users} busy={busy} onAction={send} />
       </Phone>
     </div>
@@ -35,9 +35,21 @@ export default function Page() {
 
   return (
     <main className="stage">
-      <header className="stage-head">
-        <h1>Bóveda Sin Fronteras</h1>
-        <p>Demo con datos ficticios</p>
+      <header className="topbar">
+        <div className="brand-group">
+          <h1 className="brand">
+          <i aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2"
+              strokeLinecap="round" strokeLinejoin="round">
+              <rect x="4" y="8" width="16" height="11" rx="2.5" />
+              <path d="M8 8V6.5a4 4 0 0 1 8 0V8M12 12.5V15" />
+            </svg>
+          </i>
+            Bóveda Sin Fronteras
+          </h1>
+          <span className="chip">Demo con datos ficticios</span>
+        </div>
+        <PresenterControls busy={busy || !state} onAction={send} />
       </header>
       <p className="notice" role="status">{offline ? 'Sin conexión. Reintentando…' : ''}</p>
       {!state ? <p className="loading">Cargando…</p> : (
@@ -49,7 +61,6 @@ export default function Page() {
           {phone('rosa')}
         </div>
       )}
-      <PresenterControls busy={busy || !state} onAction={send} />
       <div className="tabs" role="group" aria-label="Vista">
         {TABS.map(({ id, label }) => {
           const unseen = id !== tab && id !== 'payment' && hasUnseen(state?.chats[id] ?? [], seen[id]);
