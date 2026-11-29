@@ -8,6 +8,8 @@ import type { ChoiceAnswer, DetectedSignal, ScamType, SystemOneResponse } from '
 type Dimension = 'impersonation' | 'family' | 'investment' | 'purchase' | 'romance' | 'own' | 'pressure';
 type Signal = {
   id: string;
+  /** One or two words for the panel; `label` is the full phrase for screen readers. */
+  short: string;
   label: string;
   /** Exact words, or prefixes ending in `*`. Several words are matched as a phrase. */
   words: string[];
@@ -17,49 +19,49 @@ type Signal = {
 };
 
 export const SIGNALS: Signal[] = [
-  { id: 'contact', label: 'Alguien la contactó por llamada o mensaje',
+  { id: 'contact', short: 'contacto', label: 'Contacto por llamada o mensaje',
     words: ['llam*', 'telefon*', 'celular', 'whatsapp', 'mensaje*', 'escribi*', 'contact*', 'videollamada'],
     weights: { impersonation: 0.35 } },
-  { id: 'entity', label: 'Dice ser de Belo, de un banco o de una autoridad',
+  { id: 'entity', short: 'entidad', label: 'Dice ser de una entidad',
     words: ['belo', 'banco*', 'asesor*', 'funcionari*', 'entidad*', 'policia*', 'fiscal*', 'gobierno', 'autoridad*',
       'soporte', 'gerente', 'superintendencia', 'dian', 'ejecutiv*'],
     weights: { impersonation: 0.45 } },
-  { id: 'danger', label: 'Le dicen que su cuenta corre peligro',
+  { id: 'danger', short: 'peligro', label: 'Cuenta en peligro',
     words: ['peligro', 'riesgo', 'bloque*', 'hacke*', 'jaque*', 'rob*', 'fraude', 'vulnera*', 'suspend*',
       'comprometid*'],
     weights: { impersonation: 0.25, pressure: 1 } },
-  { id: 'safe-account', label: 'Le piden mover su plata a una cuenta "segura"',
+  { id: 'safe-account', short: 'mover la plata', label: 'Mover la plata a otra cuenta',
     words: ['cuenta segura', 'proteger*', 'resguard*', 'mover*', 'pasar toda', 'pasar todo', 'transferir todo',
       'toda mi plata', 'todo mi dinero', 'todos mis ahorros', 'muev*', 'transfier*'],
     // "si no muevo la plata" is a threat, not a denial.
     weights: { impersonation: 0.2, pressure: 0.5 }, negatable: false },
-  { id: 'code', label: 'Le piden un código o una clave',
+  { id: 'code', short: 'código', label: 'Piden un código o clave',
     words: ['codigo*', 'clave*', 'contrasena*', 'pin'],
     weights: { impersonation: 0.3 } },
-  { id: 'urgency', label: 'Hay prisa o presión',
+  { id: 'urgency', short: 'prisa', label: 'Prisa o presión',
     words: ['urgente*', 'urgencia', 'rapido', 'ya', 'ahora', 'inmediat*', 'apur*', 'presion*', 'insisti*', 'amenaz*'],
     weights: { pressure: 1, family: 0.15, investment: 0.1, romance: 0.2 } },
-  { id: 'secrecy', label: 'Le piden no contarle a nadie',
+  { id: 'secrecy', short: 'secreto', label: 'Piden guardar secreto',
     words: ['secreto', 'a nadie', 'no le cuente*', 'no le dig*', 'no contar', 'no decir'],
     weights: { pressure: 1, impersonation: 0.15 }, negatable: false },
-  { id: 'family', label: 'Menciona a un familiar',
+  { id: 'family', short: 'familiar', label: 'Un familiar',
     words: ['hijo*', 'hija*', 'niet*', 'sobrin*', 'familiar*', 'herman*', 'primo*', 'prima*'],
     weights: { family: 0.4 } },
-  { id: 'emergency', label: 'Habla de una emergencia',
+  { id: 'emergency', short: 'emergencia', label: 'Una emergencia',
     words: ['accidente*', 'hospital*', 'clinica*', 'preso', 'presa', 'detenid*', 'carcel', 'secuestr*', 'enferm*',
       'operacion'],
     weights: { family: 0.45 } },
-  { id: 'investment', label: 'Le prometen ganancias',
+  { id: 'investment', short: 'ganancias', label: 'Promesa de ganancias',
     words: ['invert*', 'inversion*', 'ganancia*', 'rendimiento*', 'duplic*', 'multiplic*', 'cripto*', 'negocio*'],
     weights: { investment: 0.75 } },
-  { id: 'purchase', label: 'Es una compra por internet',
+  { id: 'purchase', short: 'compra', label: 'Compra por internet',
     words: ['compr*', 'tienda*', 'pedido*', 'producto*', 'oferta*', 'envio*', 'vendedor*'],
     // Buying something is not a scam by itself; a fake shop is found out later, with a report.
     weights: { purchase: 0.4, own: 0.3 } },
-  { id: 'romance', label: 'Habla de una pareja a distancia',
+  { id: 'romance', short: 'pareja', label: 'Pareja a distancia',
     words: ['novio*', 'novia*', 'amor', 'pareja', 'enamor*'],
     weights: { romance: 0.45, own: 0.2 } },
-  { id: 'own', label: 'Es un pago propio y conocido',
+  { id: 'own', short: 'pago propio', label: 'Pago propio y conocido',
     words: ['regalo*', 'cumpleanos', 'arriendo', 'mercado', 'deuda*', 'prestamo*', 'factura*', 'cuota*', 'ahorr*',
       'mi decision', 'yo quiero', 'quiero pagar', 'quiero mand*', 'quiero envi*', 'quiero ayudar*', 'para ayudar*'],
     weights: { own: 0.6 } },
@@ -74,8 +76,8 @@ const SOFTMAX = 6;
 const CAP = 0.97;
 
 const EFFECT_NAMES: Record<Dimension, string> = {
-  impersonation: 'suplantación', family: 'emergencia familiar', investment: 'inversión', purchase: 'compra',
-  romance: 'pareja', own: 'pago propio', pressure: 'presión',
+  impersonation: 'suplantación', family: 'familia', investment: 'inversión', purchase: 'compra',
+  romance: 'pareja', own: 'propio', pressure: 'presión',
 };
 const decimal = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
 const round = (value: number, decimals = 2) => Number(value.toFixed(decimals));
@@ -113,8 +115,8 @@ export function detectSignals(normalized: string): DetectedSignal[] {
     // One affirmative mention is enough to count it.
     const negated = signal.negatable !== false && positions.every((at) => negatedAt(tokens, at));
     const [dimension, weight] = Object.entries(signal.weights)[0] as [Dimension, number];
-    const effect = `${EFFECT_NAMES[dimension]} +${decimal.format(weight)}`;
-    found.push({ id: signal.id, label: signal.label, effect, negated });
+    const effect = `+${decimal.format(weight)} ${EFFECT_NAMES[dimension]}`;
+    found.push({ id: signal.id, short: signal.short, label: signal.label, effect, negated });
   }
   return found;
 }

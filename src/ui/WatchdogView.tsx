@@ -43,17 +43,21 @@ export function JevPanel({ state, payment, ready }: { state: DemoState; payment:
   return (
     <section className="tile jev-panel" aria-label="Jev (simulado)">
       <h3 className="eyebrow">Jev (simulado)</h3>
-      {pause ? <p className="quote">“{pause.text}”</p>
+      {pause ? <p className="quote" data-clamp={pause.signals.length > 0 || undefined}>“{pause.text}”</p>
         : <p className="jev-empty">Jev solo entra cuando la persona responde con sus palabras.</p>}
       {pause && pause.signals.length > 0 && (
-        <ul className="jev-signals" aria-label="Lo que entendió">
+        <p className="jev-signals">
+          <span className="jev-signals-lead">Entendió:</span>
           {pause.signals.map((signal) => (
-            <li key={signal.id} data-negated={signal.negated || undefined}>
-              <span>{signal.label}</span>
-              <b>{signal.negated ? 'descartado: hay una negación' : signal.effect}</b>
-            </li>
+            <span key={signal.id} aria-hidden="true" data-negated={signal.negated || undefined}
+              title={signal.negated ? `${signal.label}: descartado por una negación` : `${signal.label}: ${signal.effect}`}>
+              {signal.short} <b>{signal.negated ? 'no' : signal.effect.split(' ')[0]}</b>
+            </span>
           ))}
-        </ul>
+          <span className="sr-only">
+            {pause.signals.map((s) => `${s.label}: ${s.negated ? 'descartado por una negación' : s.effect}.`).join(' ')}
+          </span>
+        </p>
       )}
       <div className="jev-rows" data-dim={!judged || undefined}>
         {rows.map((row, i) => {

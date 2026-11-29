@@ -61,7 +61,7 @@ function HeroPhone() {
       <p className="hp-bubble">Un momento, Rosa. Es casi todo lo que tienes. ¿Alguien te está pidiendo este pago por teléfono ahora mismo?</p>
       <p className="hp-bubble hp-user">me llamó uno de Belo diciendo que mi cuenta estaba en peligro</p>
       <div className="hp-signals">
-        <span>Dice ser de Belo <b>+0,45</b></span>
+        <span>Dice ser de una entidad <b>+0,45</b></span>
         <span>Cuenta en peligro <b>+0,25</b></span>
       </div>
       <p className="hp-bubble hp-held">Retuvimos tu pago. No salió nada de tu plata.</p>

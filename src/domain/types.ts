@@ -55,7 +55,7 @@ export type SystemOneResponse = {
 
 export type PauseJudgments = { impersonation: number; scamType: ScamType; scamTypeP: number; pressure: number };
 export type PauseDecision = 'hold' | 'confirm' | 'buttons';
-export type DetectedSignal = { id: string; label: string; effect: string; negated: boolean };
+export type DetectedSignal = { id: string; short: string; label: string; effect: string; negated: boolean };
 export type PauseRecord = {
   text: string; request: SystemOneRequest; response: SystemOneResponse | null;
   judgments: PauseJudgments | null; decision: PauseDecision;
