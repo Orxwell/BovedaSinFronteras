@@ -188,6 +188,7 @@ function hold(state: DemoState, payment: Payment, { lead, jevLabel = false }: {
   if (contact) {
     pushMessage(state, contact.id, {
       text: `Retuvimos un pago de ${sender.name} de ${amount} que parece una estafa. Llama a ${sender.name}.`,
+      jevLabel,
     });
   }
 }

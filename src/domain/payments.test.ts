@@ -458,6 +458,15 @@ test('a payment too small to be worth one cent is rejected and keeps the money',
   assert.match(last(state, 'rosa').text, /^No enviamos nada\./);
 });
 
+test('the notice to the trusted contact carries the label when a judgment caused the hold', () => {
+  const judged = paused();
+  answerPauseText(judged.state, judged.payment.id, SCAM_PHRASE);
+  assert.equal(last(judged.state, 'andres').jevLabel, true);
+  const clicked = paused();
+  answerPause(clicked.state, clicked.payment.id, 'yes');
+  assert.equal(last(clicked.state, 'andres').jevLabel, false);
+});
+
 test('the same send action twice creates one payment', () => {
   const state = registeredRosa();
   state.now = MORNING;
