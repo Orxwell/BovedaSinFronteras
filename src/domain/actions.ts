@@ -57,13 +57,16 @@ export function runBeat(state: DemoState, beat: BeatId): void {
 /** Single entry point for every change. Mutates `state` and returns the state to keep. */
 export function dispatch(state: DemoState, action: Action): DemoState {
   if (state.appliedActionIds.includes(action.id)) return state;
-  // Calling for help answers nothing: the question on that message stays open.
-  const isCall = action.type === 'call-contact' || action.type === 'call-belo';
-  if (action.messageId !== undefined && !isCall) {
+  if (action.messageId !== undefined) {
     const message = Object.values(state.chats).flat().find((m) => m.id === action.messageId);
-    // A second click on the same button arrives with a new action id but the same message.
-    if (message?.answered) return state;
-    if (message) message.answered = true;
+    // A button from before a reset points at a message that is gone: it must not act.
+    if (!message) throw new Error(`unknown message: ${action.messageId}`);
+    // Calling for help answers nothing: the question on that message stays open.
+    if (action.type !== 'call-contact' && action.type !== 'call-belo') {
+      // A second click on the same button arrives with a new action id but the same message.
+      if (message.answered) return state;
+      message.answered = true;
+    }
   }
   state.appliedActionIds.push(action.id);
   if (state.appliedActionIds.length > APPLIED_IDS_LIMIT) state.appliedActionIds.shift();

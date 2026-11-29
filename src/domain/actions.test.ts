@@ -55,10 +55,11 @@ test('pushMessage fills defaults and numbers ids in order', () => {
   const first = pushMessage(s, 'rosa', { text: 'uno' });
   const second = pushMessage(s, 'rosa', { text: 'dos', from: 'user' });
   assert.deepEqual(first, {
-    id: `msg-${s.seq - 1}`, from: 'belo', text: 'uno', card: null, buttons: [],
+    id: first.id, from: 'belo', text: 'uno', card: null, buttons: [],
     expectsText: null, answered: false, jevLabel: false,
   });
-  assert.equal(second.id, `msg-${s.seq}`);
+  assert.match(first.id, new RegExp(`^msg-${s.seq - 1}-[0-9a-f-]{36}$`));
+  assert.match(second.id, new RegExp(`^msg-${s.seq}-[0-9a-f-]{36}$`));
   assert.equal(second.from, 'user');
   assert.deepEqual(s.chats.rosa, [first, second]);
 });
@@ -87,6 +88,23 @@ test('a second action on an answered message is ignored', () => {
   dispatch(s, { id: 'first', type: 'set-level', userId: 'andres', level: 'simple', messageId });
   dispatch(s, { id: 'second', type: 'set-level', userId: 'andres', level: 'compact', messageId });
   assert.equal(s.users.andres.level, 'simple');
+});
+
+test('the seed message keeps its id and later messages never repeat one', () => {
+  assert.equal(seedState().chats.andres[0].id, seedState().chats.andres[0].id);
+  const run = () => dispatch(seedState(), { id: 'jars', type: 'show-jars', userId: 'rosa' }).chats.rosa[0].id;
+  assert.notEqual(run(), run());
+});
+
+test('an action pointing at a message that no longer exists changes nothing', () => {
+  const old = dispatch(seedState(), { id: 'a', type: 'show-jars', userId: 'rosa' });
+  const messageId = old.chats.rosa[0].id;
+  const s = dispatch(old, { id: 'b', type: 'reset' });
+  assert.throws(
+    () => dispatch(s, { id: 'c', type: 'keep-in', userId: 'rosa', currency: 'USD', messageId }),
+    /unknown message/,
+  );
+  assert.deepEqual(s, seedState());
 });
 
 test('only the latest 500 action ids are remembered', () => {
