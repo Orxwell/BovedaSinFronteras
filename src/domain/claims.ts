@@ -2,7 +2,7 @@
 // back. The sender is already debited; only the right code credits, and only once.
 import { nextId, pushMessage } from './chat.ts';
 import { copToUsd, formatMoney, usdToCop } from './money.ts';
-import type { Currency } from './money.ts';
+import type { Currency, Money } from './money.ts';
 import { convert, getKey, getPayment, getUser, traceUpTo } from './payments.ts';
 import type { ChatMessage, DemoState, Payment, PendingClaim, UserId } from './types.ts';
 
@@ -115,11 +115,16 @@ export function verifyClaim(state: DemoState, claimId: string, otp: string): voi
       { label: 'En dólares', action: { type: 'keep-in', userId: user.id, currency: 'USD' } },
     ],
   });
+  // The second send of the story is offered only while it has not gone out.
+  const next: Money = { currency: 'USD', minor: 2_000 };
+  const alreadySent = state.payments.some(
+    (p) => p.fromUserId === sender.id && p.toKey === key.key && p.amount.minor === next.minor,
+  );
   pushMessage(state, sender.id, {
     text: `${user.name} recibió tu plata.`,
-    buttons: [{
+    buttons: alreadySent ? [] : [{
       label: 'Enviar US$20',
-      action: { type: 'send', fromUserId: sender.id, toKey: key.key, amount: { currency: 'USD', minor: 2_000 } },
+      action: { type: 'send', fromUserId: sender.id, toKey: key.key, amount: next },
     }],
   });
 }

@@ -234,6 +234,29 @@ test('a chat button after its beat does not send twice', () => {
   assert.equal(toMother(state).length, 2);
 });
 
+test('beats pressed out of order still send each payment once', () => {
+  let state = act(seedState(), { type: 'beat', beat: 'b3-second-send' });
+  state = act(state, { type: 'beat', beat: 'b1-first-send' });
+  assert.deepEqual(toMother(state).map((p) => p.amount.minor), [2_000, 20_000]);
+  for (const { id } of state.claims) {
+    state = act(state, { type: 'open-claim', claimId: id });
+    state = act(state, { type: 'set-level', userId: 'rosa', level: 'simple' });
+    state = act(state, { type: 'verify-claim', claimId: id, otp: CLAIM_OTP });
+  }
+  assert.equal(state.users.rosa.balances.COP, 880_000);
+  // The second send already went out, so no claim offers it again.
+  assert.deepEqual(state.chats.andres.flatMap(labels).filter((l) => l === 'Enviar US$20'), []);
+});
+
+test('a rejected beat keeps the clock and leaves its button open', () => {
+  const start = seedState();
+  start.users.andres.balances.USD = 0;
+  let state = act(start, { type: 'beat', beat: 'b1-first-send' });
+  state = act(state, { type: 'beat', beat: 'b4-scam-attempt' });
+  assert.equal(state.now, seedState().now);
+  assert.equal(state.chats.andres[0].answered, false);
+});
+
 test('a rejected beat changes no money', () => {
   const state = act(seedState(), { type: 'beat', beat: 'b4-scam-attempt' });
   assert.equal(state.payments.length, seedState().payments.length);

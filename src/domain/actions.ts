@@ -2,7 +2,7 @@ import { keepIn, openClaim, resumeClaim, showJars, verifyClaim } from './claims.
 import {
   answerPause, answerPauseText, callBelo, callContact, cancelPayment, confirmPayment, sendPayment,
 } from './payments.ts';
-import type { Currency, Money } from './money.ts';
+import type { Money } from './money.ts';
 import { seedState } from './seed.ts';
 import { ACTION_TYPES } from './types.ts';
 import type { Action, BeatId, DemoState, UserId } from './types.ts';
@@ -13,42 +13,45 @@ const APPLIED_IDS_LIMIT = 500;
 
 type Beat = {
   at: string; fromUserId: UserId; toKey: string;
-  /** Which payment from this sender to this key the beat stands for. */
-  nth: number;
-  amount: (state: DemoState) => Money;
+  /** Null stands for everything the sender has in pesos. */
+  amount: Money | null;
 };
-const fixed = (currency: Currency, minor: number) => (): Money => ({ currency, minor });
 const BEATS: Record<BeatId, Beat> = {
   'b1-first-send': {
-    at: '2026-11-28T15:00:00Z', fromUserId: 'andres', toKey: 'tel:rosa.demo', nth: 1, amount: fixed('USD', 20_000),
+    at: '2026-11-28T15:00:00Z', fromUserId: 'andres', toKey: 'tel:rosa.demo',
+    amount: { currency: 'USD', minor: 20_000 },
   },
   'b3-second-send': {
-    at: '2026-11-28T15:05:00Z', fromUserId: 'andres', toKey: 'tel:rosa.demo', nth: 2, amount: fixed('USD', 2_000),
+    at: '2026-11-28T15:05:00Z', fromUserId: 'andres', toKey: 'tel:rosa.demo',
+    amount: { currency: 'USD', minor: 2_000 },
   },
-  // 22:40 in Bogotá, for everything Rosa has in pesos.
-  'b4-scam-attempt': {
-    at: '2026-11-29T03:40:00Z', fromUserId: 'rosa', toKey: '@seguridad.belo', nth: 1,
-    amount: (state) => ({ currency: 'COP', minor: state.users.rosa.balances.COP }),
-  },
+  // 22:40 in Bogotá.
+  'b4-scam-attempt': { at: '2026-11-29T03:40:00Z', fromUserId: 'rosa', toKey: '@seguridad.belo', amount: null },
   'b5-fake-purchase': {
-    at: '2026-11-29T16:00:00Z', fromUserId: 'rosa', toKey: '@ofertas.tienda', nth: 1, amount: fixed('COP', 150_000),
+    at: '2026-11-29T16:00:00Z', fromUserId: 'rosa', toKey: '@ofertas.tienda',
+    amount: { currency: 'COP', minor: 150_000 },
   },
 };
 
 /** A presenter shortcut. It does nothing once its payment exists, however it was sent. */
 export function runBeat(state: DemoState, beat: BeatId): void {
-  const { at, fromUserId, toKey, nth, amount } = BEATS[beat];
-  const sent = state.payments.filter((p) => p.fromUserId === fromUserId && p.toKey === toKey);
-  if (sent.length >= nth) return;
-  state.now = Date.parse(at);
-  const money = amount(state);
+  const { at, fromUserId, toKey, amount } = BEATS[beat];
+  const alreadySent = state.payments.some((p) => p.fromUserId === fromUserId && p.toKey === toKey
+    && (amount === null || p.amount.minor === amount.minor));
+  if (alreadySent) return;
+  const money: Money = amount ?? { currency: 'COP', minor: state.users[fromUserId].balances.COP };
+  const clock = state.now;
+  state.now = Date.parse(at); // Set first: the watchdog reads the hour.
+  if (!sendPayment(state, { fromUserId, toKey, amount: money })) {
+    state.now = clock;
+    return;
+  }
   // The chat button for the same payment must not send it again.
   for (const message of state.chats[fromUserId]) {
     const same = message.buttons.some(({ action }) =>
       action.type === 'send' && action.toKey === toKey && action.amount.minor === money.minor);
     if (same) message.answered = true;
   }
-  sendPayment(state, { fromUserId, toKey, amount: money });
 }
 
 /** Single entry point for every change. Mutates `state` and returns the state to keep. */
