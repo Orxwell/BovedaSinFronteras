@@ -504,7 +504,7 @@ test('a button left over from before a reset cannot confirm a newer payment', ()
   assert.equal(state.payments.at(-1)?.status, 'awaiting-confirm');
   assert.throws(
     () => dispatch(state, { ...confirm.action, id: 'stale-click', messageId: stale.id }),
-    /unknown payment/,
+    /unknown message/,
   );
   assert.deepEqual(money(state), before);
   assert.equal(state.payments.at(-1)?.status, 'awaiting-confirm');

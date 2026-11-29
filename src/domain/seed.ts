@@ -91,6 +91,7 @@ export function seedState(): DemoState {
   }
 
   pushMessage(state, 'andres', {
+    id: 'msg-welcome', // Fixed, so every reset gives the same state.
     text: 'Mamá (celular ficticio) aún no tiene Belo. Le llegará un link para recibir.',
     buttons: [
       {

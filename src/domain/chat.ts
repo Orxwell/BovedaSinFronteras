@@ -9,6 +9,7 @@ export function pushMessage(
   userId: UserId,
   message: Partial<ChatMessage> & { text: string },
 ): ChatMessage {
+  const sequence = nextId(state, 'msg');
   const complete: ChatMessage = {
     from: 'belo',
     card: null,
@@ -17,7 +18,8 @@ export function pushMessage(
     answered: false,
     jevLabel: false,
     ...message,
-    id: nextId(state, 'msg'),
+    // A reset restarts the sequence: the random part keeps a stale screen off newer messages.
+    id: message.id ?? `${sequence}-${crypto.randomUUID()}`,
   };
   (state.chats[userId] ??= []).push(complete);
   return complete;
