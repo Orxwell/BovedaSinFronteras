@@ -1,5 +1,7 @@
 // The parts of the interface that can go wrong quietly, kept free of React so they can be tested.
-import type { ActionBody, ChatButton, ChatMessage, TextTarget } from '../domain/types.ts';
+import { usdToCop } from '../domain/money.ts';
+import type { Currency, Money } from '../domain/money.ts';
+import type { ActionBody, ChatButton, ChatMessage, TextTarget, User } from '../domain/types.ts';
 
 /** Where the person decides about a payment, no option may look like the recommended one. */
 export function needsEvenWeight(buttons: ChatButton[]): boolean {
@@ -62,4 +64,34 @@ export function createSyncGate() {
 /** `crypto.randomUUID` only exists on HTTPS or localhost; the local backup is opened by IP. */
 export function newActionId(): string {
   return Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(16)).join('-');
+}
+
+const CURRENCY_LABELS: Record<Currency, string> = { COP: 'Pesos', USD: 'Dólares' };
+
+type BalanceRow = { label: string; amount: Money; equivalent: Money | null };
+
+/** What the balance card shows: the home currency first, dollars also valued in pesos. */
+export function balanceSummary({ balances, homeCurrency, savingsCop }: User): { rows: BalanceRow[]; totalCop: Money } {
+  const order: Currency[] = homeCurrency === 'USD' ? ['USD', 'COP'] : ['COP', 'USD'];
+  const rows: BalanceRow[] = order.map((currency) => {
+    const amount: Money = { currency, minor: balances[currency] };
+    const equivalent = currency === 'USD' && amount.minor > 0 ? usdToCop(amount) : null;
+    return { label: CURRENCY_LABELS[currency], amount, equivalent };
+  });
+  if (savingsCop > 0) rows.push({ label: 'Ahorro', amount: { currency: 'COP', minor: savingsCop }, equivalent: null });
+  // Zero dollars have no equivalent, so what is left in dollar rows adds nothing.
+  const total = rows.reduce((sum, { amount, equivalent }) =>
+    sum + (amount.currency === 'COP' ? amount.minor : equivalent?.minor ?? 0), 0);
+  return { rows, totalCop: { currency: 'COP', minor: total } };
+}
+
+/** Index of the first message that is still current: an open text question, or just the last one. */
+export function currentFrom(messages: ChatMessage[]): number {
+  const prompt = openTextPrompt(messages);
+  return prompt ? messages.indexOf(prompt) : Math.max(messages.length - 1, 0);
+}
+
+export function voiceErrorKind(error: string): 'blocked' | 'ignore' | 'retry' {
+  if (error === 'not-allowed' || error === 'service-not-allowed') return 'blocked';
+  return error === 'aborted' ? 'ignore' : 'retry';
 }

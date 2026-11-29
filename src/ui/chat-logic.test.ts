@@ -4,7 +4,8 @@ import { dispatch } from '../domain/actions.ts';
 import { seedState } from '../domain/seed.ts';
 import type { ActionBody, DemoState } from '../domain/types.ts';
 import {
-  createSyncGate, hasUnseen, needsEvenWeight, newActionId, openTextPrompt, textAction,
+  balanceSummary, createSyncGate, currentFrom, hasUnseen, needsEvenWeight, newActionId, openTextPrompt,
+  textAction, voiceErrorKind,
 } from './chat-logic.ts';
 
 const act = (state: DemoState, body: ActionBody, messageId?: string) =>
@@ -109,4 +110,46 @@ test('action ids are unique, short and need no secure context', () => {
   assert.equal(ids.size, 100);
   assert.ok([...ids].every((id) => id.length > 0 && id.length <= 100));
   assert.doesNotMatch(newActionId.toString(), /randomUUID/);
+});
+
+test('the balance lists the home currency first and totals in pesos', () => {
+  const { andres } = seedState().users;
+  assert.deepEqual(balanceSummary(andres), {
+    rows: [
+      { label: 'Dólares', amount: { currency: 'USD', minor: 124_000 }, equivalent: { currency: 'COP', minor: 4_960_000 } },
+      { label: 'Pesos', amount: { currency: 'COP', minor: 0 }, equivalent: null },
+    ],
+    totalCop: { currency: 'COP', minor: 4_960_000 },
+  });
+});
+
+test('cents convert to whole pesos and savings count in the total', () => {
+  const { rosa } = seedState().users;
+  rosa.balances = { USD: 1, COP: 39 };
+  rosa.savingsCop = 100_000;
+  const { rows, totalCop } = balanceSummary(rosa);
+  assert.deepEqual(rows.map((r) => r.label), ['Pesos', 'Dólares', 'Ahorro']);
+  assert.deepEqual(rows[1].equivalent, { currency: 'COP', minor: 40 });
+  assert.deepEqual(totalCop, { currency: 'COP', minor: 100_079 });
+});
+
+test('only the last message is current when no question takes text', () => {
+  assert.equal(currentFrom([]), 0);
+  const state = act(seedState(), { type: 'beat', beat: 'b1-first-send' });
+  assert.equal(currentFrom(state.chats.andres), state.chats.andres.length - 1);
+});
+
+test('an open question stays current after calling the contact', () => {
+  const state = tap(paused(), 'Llamar a Andrés');
+  const messages = state.chats.rosa;
+  assert.equal(messages[currentFrom(messages)].id, openTextPrompt(messages)?.id);
+  assert.ok(currentFrom(messages) < messages.length - 1);
+});
+
+test('a denied microphone hides it, anything else lets the person retry', () => {
+  assert.equal(voiceErrorKind('not-allowed'), 'blocked');
+  assert.equal(voiceErrorKind('service-not-allowed'), 'blocked');
+  assert.equal(voiceErrorKind('aborted'), 'ignore');
+  assert.equal(voiceErrorKind('no-speech'), 'retry');
+  assert.equal(voiceErrorKind('network'), 'retry');
 });
