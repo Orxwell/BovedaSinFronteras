@@ -276,3 +276,24 @@ test('the scam moment marks where each chat stood, so earlier moments can step b
   assert.equal(state.focusFrom.andres, lengths.andres);
   assert.ok(state.chats.rosa.length > lengths.rosa);
 });
+
+test('moments 4 and 5 still happen when Rosa kept her money in USDC', () => {
+  let state = verify(withCode());
+  state = tap(state, 'rosa', 'En dólares (USDC)');
+  const usdc = state.users.rosa.balances.USDC;
+  assert.ok(usdc > 0);
+  state = act(state, { type: 'beat', beat: 'b4-scam-attempt' });
+  const scam = state.payments.at(-1);
+  assert.deepEqual(scam?.amount, { currency: 'USDC', minor: usdc });
+  assert.equal(scam?.status, 'paused');
+  state = tap(state, 'rosa', 'Sí');
+  state = act(state, { type: 'beat', beat: 'b5-fake-purchase' });
+  const purchase = state.payments.at(-1);
+  assert.equal(purchase?.toKey, '@ofertas.tienda');
+  // COP 150.000 at the demo TRM, rounded down to the cent.
+  assert.deepEqual(purchase?.amount, { currency: 'USDC', minor: 4_297 });
+  assert.equal(purchase?.status, 'awaiting-confirm');
+  const count = state.payments.length;
+  state = act(state, { type: 'beat', beat: 'b5-fake-purchase' });
+  assert.equal(state.payments.length, count, 'pressing 5 again sends nothing');
+});

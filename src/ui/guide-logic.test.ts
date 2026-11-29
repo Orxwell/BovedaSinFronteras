@@ -65,3 +65,22 @@ test('the highlight belongs to one phone only', () => {
   assert.deepEqual(highlightFor(target, 'rosa'), { label: null, input: false });
   assert.deepEqual(highlightFor({ kind: 'input', userId: 'rosa' }, 'rosa'), { label: null, input: true });
 });
+
+test('when Rosa confirms the scam payment, the guide explains it and offers to start again', () => {
+  let state = seedState();
+  while (currentStep(state).step.id !== 'answer') state = follow(state);
+  state = tap(state, 'rosa', 'No');
+  state = tap(state, 'rosa', 'Confirmar');
+  assert.equal(state.payments.find((p) => p.toKey === '@seguridad.belo')?.status, 'completed');
+  const { step } = currentStep(state);
+  assert.equal(step.id, 'confirmed-scam');
+  assert.deepEqual(step.action?.body, { type: 'reset' });
+});
+
+test('choosing USDC still leads through the purchase', () => {
+  let state = seedState();
+  while (currentStep(state).step.id !== 'keep') state = follow(state);
+  state = tap(state, 'rosa', 'En dólares (USDC)');
+  while (currentStep(state).step.id !== 'end') state = follow(state);
+  assert.equal(state.payments.find((p) => p.toKey === '@ofertas.tienda')?.amount.currency, 'USDC');
+});

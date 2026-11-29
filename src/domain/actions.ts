@@ -2,10 +2,11 @@ import { keepIn, openClaim, resumeClaim, showJars, verifyClaim } from './claims.
 import {
   answerPause, answerPauseText, callBelo, callContact, cancelPayment, confirmPayment, sendPayment,
 } from './payments.ts';
+import { copToUsdc, usdcToCop } from './money.ts';
 import type { Money } from './money.ts';
 import { seedState } from './seed.ts';
 import { ACTION_TYPES } from './types.ts';
-import type { Action, BeatId, DemoState, UserId } from './types.ts';
+import type { Action, BeatId, DemoState, User, UserId } from './types.ts';
 
 // ponytail: only the latest ids are remembered, so a public URL cannot grow the state
 // without limit; a replay older than this would apply again.
@@ -33,13 +34,29 @@ const BEATS: Record<BeatId, Beat> = {
   },
 };
 
+/**
+ * What a beat sends, from what the sender actually holds. The script speaks in pesos; when Rosa kept her
+ * money in USDC, the same value goes in USDC, so the moment still happens.
+ */
+export function beatMoney({ balances }: User, amount: Money | null): Money {
+  const usdc: Money = { currency: 'USDC', minor: balances.USDC };
+  // Everything she has, in the currency that holds most of it.
+  if (amount === null) return usdcToCop(usdc).minor > balances.COP ? usdc : { currency: 'COP', minor: balances.COP };
+  if (amount.currency !== 'COP' || balances.COP >= amount.minor) return amount;
+  const inUsdc = copToUsdc(amount);
+  // Not enough in either: the payment goes as written and the chat says why it was not sent.
+  return balances.USDC >= inUsdc.minor ? inUsdc : amount;
+}
+
 /** A presenter shortcut. It does nothing once its payment exists, however it was sent. */
 export function runBeat(state: DemoState, beat: BeatId): void {
   const { at, fromUserId, toKey, amount } = BEATS[beat];
+  // A key used by one beat only identifies its payment; the two sends to Rosa differ by amount.
+  const sharedKey = Object.values(BEATS).filter((b) => b.toKey === toKey).length > 1;
   const alreadySent = state.payments.some((p) => p.fromUserId === fromUserId && p.toKey === toKey
-    && (amount === null || p.amount.minor === amount.minor));
+    && (!sharedKey || amount === null || p.amount.minor === amount.minor));
   if (alreadySent) return;
-  const money: Money = amount ?? { currency: 'COP', minor: state.users[fromUserId].balances.COP };
+  const money = beatMoney(state.users[fromUserId], amount);
   const clock = state.now;
   const lengths = Object.fromEntries(Object.entries(state.chats).map(([id, chat]) => [id, chat.length]));
   state.now = Date.parse(at); // Set first: the watchdog reads the hour.

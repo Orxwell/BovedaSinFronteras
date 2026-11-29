@@ -56,7 +56,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   },
   {
     id: 'keep', title: 'Rosa elige dónde guardar su plata',
-    text: 'Puede quedarse en pesos o pasar a USDC, un dólar digital. Toca «En pesos»: la compra del final se paga en pesos.',
+    text: 'Puede quedarse en pesos o pasar a USDC, un dólar digital. Toca «En pesos» o «En dólares (USDC)».',
     target: { kind: 'button', userId: 'rosa', label: 'En pesos' },
     done: keptSomewhere,
   },
@@ -105,11 +105,25 @@ export const GUIDE_STEPS: GuideStep[] = [
   },
 ];
 
+/**
+ * Shown in place of the explanation when Rosa confirmed the payment to the fake adviser: it was her
+ * call, and with no money left the purchase of the last moment cannot happen.
+ */
+export const CONFIRMED_SCAM_STEP: GuideStep = {
+  id: 'confirmed-scam', title: 'Rosa decidió enviar el pago',
+  text: 'La app pausó, preguntó y pidió confirmar, pero la decisión final es de la persona. Sin saldo, la compra del final no puede hacerse: empieza de nuevo y prueba otra respuesta.',
+  target: null,
+  action: { label: 'Empezar de nuevo', body: { type: 'reset' } },
+  done: () => false,
+};
+
 /** The first step not done yet. Steps are checked in order, so jumping ahead is still followed. */
 export function currentStep(state: DemoState): { index: number; step: GuideStep } {
   const index = GUIDE_STEPS.findIndex((step) => !step.done(state));
   const safe = index === -1 ? GUIDE_STEPS.length - 1 : index;
-  return { index: safe, step: GUIDE_STEPS[safe] };
+  const step = GUIDE_STEPS[safe];
+  const scamSent = fromRosaTo(state, '@seguridad.belo')?.status === 'completed';
+  return { index: safe, step: step.id === 'why' && scamSent ? CONFIRMED_SCAM_STEP : step };
 }
 
 /** The label the guide highlights in one person's chat, if any. */
