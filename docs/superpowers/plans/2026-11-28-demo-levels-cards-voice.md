@@ -30,15 +30,15 @@
 
 **Produces:** `balanceSummary(user): { rows: { label: string; amount: Money; equivalent: Money | null }[]; totalCop: Money }` · `currentFrom(messages): number` · `voiceErrorKind(error: string): 'blocked' | 'ignore' | 'retry'`
 
-- [ ] Pruebas primero, verlas fallar, implementar y verlas pasar.
+- [x] Pruebas primero, verlas fallar, implementar y verlas pasar.
 
 ### Task 2: Componentes
 
 **Files:** Create `src/ui/Cards.tsx`, `src/ui/VoiceInput.tsx`. Modify `Phone.tsx`, `Chat.tsx`, `page.tsx`, `globals.css`, `src/domain/claims.ts`.
 
-- [ ] Implementar según el diseño.
-- [ ] `pnpm verify` y recorrido en navegador ampliado; capturas reales a 1280x720.
+- [x] Implementar según el diseño.
+- [x] `pnpm verify` y recorrido en navegador ampliado; capturas reales a 1280x720.
 
 ### Task 3: Cierre
 
-- [ ] Actualizar `feature-list.json` (F008 sigue `failing`) y `PROGRESS.md`; commit.
+- [x] Actualizar `feature-list.json` (F008 sigue `failing`) y `PROGRESS.md`; commit.
