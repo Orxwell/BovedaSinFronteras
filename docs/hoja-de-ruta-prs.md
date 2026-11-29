@@ -29,7 +29,7 @@ Cada PR marca **su propia casilla** (`[x]`) en la misma rama, antes del merge. S
 ### Meta 1: historia completa en vivo
 - [x] PR-01 · Scaffold y verificación · P0
 - [x] PR-02 · Estado, despacho y API · P0
-- [ ] PR-05 · Pagos, aviso, pausa y retención · P0
+- [x] PR-05 · Pagos, aviso, pausa y retención · P0
 - [ ] PR-06 · Pago por reclamar y momentos del guion · P0
 - [ ] PR-10 · Reporte de estafa · P1
 - [ ] PR-11 · Asesor · P2
@@ -38,7 +38,7 @@ Cada PR marca **su propia casilla** (`[x]`) en la misma rama, antes del merge. S
 
 ### Meta 2: vigilante
 - [x] PR-03 · Motor de reglas · P0
-- [ ] PR-04 · Jev simulado y política de la pausa · P0
+- [x] PR-04 · Jev simulado y política de la pausa · P0
 - [ ] **Meta 2 cumplida:** las pruebas pasan, cada momento del guion cae en su nivel y el vigilante no importa nada del framework
 
 ### Meta 3: explicación visible
