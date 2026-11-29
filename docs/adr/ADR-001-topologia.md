@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-11-28
 **Estado:** aceptado (2026-11-28)
-**Actualizado:** 2026-11-28 (hosting en Render; versión de Node, alcance de la IA y confirmación de pagos)
+**Actualizado:** 2026-11-28 (hosting en Render; versión de Node, alcance de la IA y confirmación de pagos; redacción del alcance de la IA corregida)
 
 **Contexto:**
 La demo "Plata sin fronteras" corre en vivo, debe abrirse desde el navegador de un computador, una tablet o un teléfono, y tiene que funcionar de punta a punta. La construyen dos personas en pocos días. El reto excluye los agentes que operan solos con la plata de la persona. Sin una topología fija, dominio, API e interfaz no se pueden repartir en paralelo.
@@ -17,7 +17,7 @@ La demo "Plata sin fronteras" corre en vivo, debe abrirse desde el navegador de 
 - La lógica de dominio es TypeScript puro en `src/domain/`, sin imports de Next, React, `src/app` ni `src/ui`. La interfaz dibuja el estado y envía acciones.
 - El vigilante es un motor de reglas determinista: `evaluate(payment, context) → { level, score, reasons[] }`.
 - No hay loop de agente con LLM ni multi-agente. El flujo es un workflow: el código controla los pasos.
-- La IA no mueve ni libera plata; sus juicios solo endurecen el control (retener un pago), mediante una política en código:
+- La IA no mueve ni libera plata; sus juicios pueden retener un pago o devolver la decisión a la persona, que siempre confirma, mediante una política en código:
   - las reglas y una política en código deciden si un pago se pausa o se retiene (en la demo, la política también usa los juicios simulados de [ADR-002](ADR-002-proveedor-sdk-ia.md));
   - una pausa o una retención no mueve plata;
   - la persona confirma o cancela; liberar una retención queda fuera del alcance;
