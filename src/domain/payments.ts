@@ -55,6 +55,11 @@ const heldBefore = (state: DemoState, fromUserId: UserId, toKey: string): boolea
   state.payments.some((p) => p.fromUserId === fromUserId && p.toKey === toKey && p.heldAt !== null);
 const HELD_AGAIN = 'Ya retuvimos un pago a esta cuenta, así que este también queda retenido.';
 
+// An unanswered pause stops anything else from this sender to the same key.
+const hasOpenPause = (state: DemoState, fromUserId: UserId, toKey: string): boolean =>
+  state.payments.some((p) => p.fromUserId === fromUserId && p.toKey === toKey && p.status === 'paused');
+const ANSWER_FIRST = 'Primero responde la pregunta sobre tu pago anterior a esta cuenta.';
+
 const trustedContact = (state: DemoState, user: User): User | null =>
   user.trustedContactId === null ? null : getUser(state, user.trustedContactId);
 
@@ -214,6 +219,8 @@ export function sendPayment(state: DemoState, intent: PaymentIntent): Payment | 
   if (!key) return rejected('No encontramos esa llave.');
   if (amount.minor > sender.balances[amount.currency]) return rejected('No tienes saldo suficiente.');
   const owner = key.ownerId === null ? null : getUser(state, key.ownerId);
+  // After a hold the new payment is born held instead, which also moves nothing.
+  if (!heldBefore(state, fromUserId, toKey) && hasOpenPause(state, fromUserId, toKey)) return rejected(ANSWER_FIRST);
   // Rounding down must never take money that arrives as nothing.
   if (owner && convert(amount, owner.homeCurrency).minor === 0) return rejected('El monto es demasiado pequeño.');
 
@@ -245,8 +252,11 @@ export function confirmPayment(state: DemoState, paymentId: string): void {
   const payment = getPayment(state, paymentId);
   if (payment.status !== 'awaiting-confirm') return;
   // Another payment to this key may have been held while this one waited.
-  if (heldBefore(state, payment.fromUserId, payment.toKey)) hold(state, payment, { lead: HELD_AGAIN });
-  else execute(state, payment);
+  const { fromUserId, toKey } = payment;
+  if (heldBefore(state, fromUserId, toKey)) hold(state, payment, { lead: HELD_AGAIN });
+  else if (hasOpenPause(state, fromUserId, toKey)) {
+    awaitConfirmation(state, payment, `No enviamos todavía. ${ANSWER_FIRST}`, 'Confirmar');
+  } else execute(state, payment);
 }
 
 export function cancelPayment(state: DemoState, paymentId: string): void {
