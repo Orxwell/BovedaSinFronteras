@@ -13,13 +13,15 @@ Para personas que mueven plata entre países de Latinoamérica: migrantes, freel
 
 | # | Momento | Qué se ve |
 |---|---|---|
-| 1 | **Enviar a alguien sin cuenta** | Andrés envía US$200 al celular de Rosa. El pago no se rechaza: el grafo recorre débito, tasa fijada, vigilante y controles antilavado, y se detiene en "Esperando a Rosa". La plata queda reservada para ella. |
-| 2 | **Primera vez** | Rosa recibe un link estilo WhatsApp (simulado). Una pregunta elige su nivel, confirma su celular con un código simulado, recibe COP 800.000 y elige guardarlos en pesos o en dólares digitales. |
-| 3 | **Velocidad** | Andrés envía US$20 más. Rosa ya tiene cuenta y recibe en 740 ms (simulado). |
-| 4 | **Estafa frenada** | A las 22:40, Rosa intenta enviar todo su saldo a una llave nueva. El vigilante pausa y pregunta. Rosa responde, por voz o por escrito, que la llamó "uno de Belo". Los juicios simulados de Jev detectan suplantación y el pago queda retenido. Rosa puede llamar a Andrés, y a él le llega un aviso. En pantalla, los paneles "Vigilante" y "Jev (simulado)" muestran las reglas que saltaron, el puntaje, los juicios y la línea que decidió. |
+| 1 | **Enviar a alguien sin cuenta** | Andrés envía 200 USDC al celular de Rosa. El pago no se rechaza: el grafo recorre débito, tasa fijada, vigilante y controles antilavado, y se detiene en "Esperando a Rosa". La plata queda reservada para ella. |
+| 2 | **Primera vez** | Rosa recibe un link estilo WhatsApp (simulado). Una pregunta elige su nivel, confirma su celular con un código simulado, recibe COP 698.132 y elige guardarlos en pesos o en USDC. |
+| 3 | **Velocidad** | Andrés envía 20 USDC más. Rosa ya tiene cuenta y recibe en 740 ms (simulado). |
+| 4 | **Estafa frenada** | A las 22:40, Rosa intenta enviar todo su saldo a una llave nueva. El vigilante pausa y pregunta. Rosa responde con sus palabras, por voz o por escrito. Un lector local de español pondera lo que entiende (contacto, se presenta como Belo o un banco, cuenta en peligro, prisa, secreto, familiar en emergencia…) y los juicios simulados de Jev detectan la suplantación y el pago queda retenido. Rosa puede llamar a Andrés, y a él le llega un aviso. En pantalla, los paneles "Vigilante" y "Jev (simulado)" muestran las reglas que saltaron, el puntaje, los juicios y la línea que decidió. |
 | 5 | **Compra falsa** | Rosa paga COP 150.000 a una tienda. El riesgo es bajo: el pago pasa con un aviso suave y ella decide si continúa. |
 
 Aún no construidos: el reporte "Me estafaron" (segunda parte del momento 5) y el asesor de ahorro (momento 6).
+
+La app abre en una **página de presentación** (`/`) y la demo vive en **`/demo`**, con una **guía paso a paso** que explica cada momento y resalta qué tocar. "Atajos" cambia a los controles del presentador. Al llegar a la estafa, los mensajes anteriores pasan a segundo plano.
 
 ## Cómo correrlo
 
@@ -27,7 +29,7 @@ Requisitos: Node 24 o superior y pnpm (la versión está en `packageManager` de 
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm dev        # desarrollo en http://127.0.0.1:3000
+pnpm dev        # desarrollo en http://127.0.0.1:3000 (demo en /demo)
 pnpm verify     # typecheck + pruebas + build; es lo mismo que corre en CI
 ```
 
@@ -45,9 +47,9 @@ Una sola app Next.js (App Router) en TypeScript estricto, sin base de datos ni d
 
 ## Qué es simulado
 
-- **Jev** (System One de TypeSafe): sus juicios salen de fixtures con coincidencia por palabras clave, no de una llamada en vivo. Cada juicio lleva el rótulo "Respuesta simulada de Jev (ilustrativa)". Si la frase no coincide con ningún caso, no hay juicio: la app vuelve a preguntar con botones Sí y No.
+- **Jev** (System One de TypeSafe): sus juicios salen de respuestas escritas a mano para las frases del guion y, para cualquier otra frase, de un lector local de español con señales y pesos fijos (`src/domain/interpret.ts`), que reconoce negaciones simples como "nadie me llamó". No es un modelo de lenguaje ni hay llamada en vivo. Cada juicio lleva el rótulo "Respuesta simulada de Jev (ilustrativa)". Si no hay señales suficientes, la app vuelve a preguntar con botones Sí y No.
 - **Los tiempos** del grafo (540 ms, 740 ms) son ilustrativos, no medidos.
-- **Los rieles de pago, el cambio y el KYC**: no hay integración real. La tasa es ficticia: 4.000 COP por dólar.
+- **Los rieles de pago, el cambio y el KYC**: no hay integración real. La tasa de la demo es la TRM de 3.490,66 COP por USDC, fijada a mano.
 - **El link de WhatsApp, el SMS, el código de un solo uso y las llamadas** se muestran como tarjetas rotuladas "Simulado".
 - **Los datos**: personas, números y llaves son inventados.
 - **La voz** usa el reconocimiento del navegador (mejor en Chrome), que envía el audio al fabricante del navegador. Siempre se puede escribir.
