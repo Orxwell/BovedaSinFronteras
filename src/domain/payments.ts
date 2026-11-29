@@ -205,6 +205,9 @@ export function sendPayment(state: DemoState, intent: PaymentIntent): Payment | 
   if (!isValidMinor(amount.currency, amount.minor)) return rejected('El monto no es válido.');
   if (!key) return rejected('No encontramos esa llave.');
   if (amount.minor > sender.balances[amount.currency]) return rejected('No tienes saldo suficiente.');
+  const owner = key.ownerId === null ? null : getUser(state, key.ownerId);
+  // Rounding down must never take money that arrives as nothing.
+  if (owner && convert(amount, owner.homeCurrency).minor === 0) return rejected('El monto es demasiado pequeño.');
 
   const watchdog = evaluate(intent, buildWatchdogContext(state, intent));
   const payment: Payment = {

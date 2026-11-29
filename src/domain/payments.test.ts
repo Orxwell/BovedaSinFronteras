@@ -450,6 +450,14 @@ test('a button left over from before a reset cannot confirm a newer payment', ()
   assert.equal(state.payments.at(-1)?.status, 'awaiting-confirm');
 });
 
+test('a payment too small to be worth one cent is rejected and keeps the money', () => {
+  const state = registeredRosa();
+  const before = { money: money(state), payments: state.payments.length };
+  assert.equal(sendPayment(state, cop(39, '@andres.demo')), null);
+  assert.deepEqual({ money: money(state), payments: state.payments.length }, before);
+  assert.match(last(state, 'rosa').text, /^No enviamos nada\./);
+});
+
 test('the same send action twice creates one payment', () => {
   const state = registeredRosa();
   state.now = MORNING;
