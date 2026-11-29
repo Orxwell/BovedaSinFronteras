@@ -430,6 +430,26 @@ test('calling from the pause message leaves the question open', () => {
   assert.equal(payment.status, 'held');
 });
 
+test('a button left over from before a reset cannot confirm a newer payment', () => {
+  const intent = (minor: number) => ({
+    type: 'send', fromUserId: 'andres', toKey: '@seguridad.belo', amount: { currency: 'USD', minor },
+  }) as const;
+  let state = dispatch(seedState(), { id: 'old-send', ...intent(1_000) });
+  const stale = last(state, 'andres');
+  const [confirm] = stale.buttons;
+  assert.equal(confirm.action.type, 'confirm-payment');
+  state = dispatch(state, { id: 'reset', type: 'reset' });
+  state = dispatch(state, { id: 'new-send', ...intent(90_000) });
+  const before = money(state);
+  assert.equal(state.payments.at(-1)?.status, 'awaiting-confirm');
+  assert.throws(
+    () => dispatch(state, { ...confirm.action, id: 'stale-click', messageId: stale.id }),
+    /unknown payment/,
+  );
+  assert.deepEqual(money(state), before);
+  assert.equal(state.payments.at(-1)?.status, 'awaiting-confirm');
+});
+
 test('the same send action twice creates one payment', () => {
   const state = registeredRosa();
   state.now = MORNING;

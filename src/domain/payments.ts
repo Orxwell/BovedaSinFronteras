@@ -208,7 +208,8 @@ export function sendPayment(state: DemoState, intent: PaymentIntent): Payment | 
 
   const watchdog = evaluate(intent, buildWatchdogContext(state, intent));
   const payment: Payment = {
-    id: nextId(state, 'pay'), fromUserId, toKey, amount: { ...amount }, credited: null,
+    // A reset restarts the sequence: the random part stops an old button from acting on a new payment.
+    id: `${nextId(state, 'pay')}-${crypto.randomUUID()}`, fromUserId, toKey, amount: { ...amount }, credited: null,
     status: 'awaiting-confirm', watchdog, trace: [], createdAt: state.now, pause: null, heldAt: null,
   };
   state.payments.push(payment);
