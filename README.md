@@ -23,6 +23,10 @@ Aún no construidos: el reporte "Me estafaron" (segunda parte del momento 5) y e
 
 La app abre en una **página de presentación** (`/`) y la demo vive en **`/demo`**, con una **guía paso a paso** que explica cada momento y resalta qué tocar. "Atajos" cambia a los controles del presentador. Al llegar a la estafa, los mensajes anteriores pasan a segundo plano.
 
+## Demo en línea
+
+https://boveda-sin-fronteras.onrender.com (plan gratuito de Render: si estuvo sin visitas, tarda cerca de un minuto en despertar y la demo vuelve al inicio).
+
 ## Cómo correrlo
 
 Requisitos: Node 24 o superior y pnpm (la versión está en `packageManager` de `package.json`).

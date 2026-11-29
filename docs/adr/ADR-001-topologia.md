@@ -53,7 +53,7 @@ La demo "Plata sin fronteras" corre en vivo, debe abrirse desde el navegador de 
   - pasar de la demo exige un ADR nuevo sobre persistencia, autenticación, aislamiento por usuario y validación de entradas.
 - Riesgo aceptado: las reglas solo detectan las señales escritas en ellas, y sus pesos se ajustan a los escenarios del guion, no a datos de fraude.
 - Riesgo aceptado (decisión del 2026-11-28): con una URL pública y un estado compartido, cualquiera que la tenga puede ver, cambiar o reiniciar la demo, incluso durante la presentación.
-- No verificado: no se ha hecho ningún despliegue. Falta comprobar los comandos de build y arranque en Render, y que la comparación de `Origin` con `Host` de la API funcione detrás de su proxy.
+- Verificado el 2026-11-29: desplegado en Render con `render.yaml` (#26) en https://boveda-sin-fronteras.onrender.com. Los comandos de build y arranque funcionan, y detrás de su proxy la API acepta un POST del mismo origen (200) y rechaza otro origen (403). El recorrido guiado completo pasó en Chromium headless a 1280×720 y 390×844. Sin probar en tablet ni teléfono reales.
 - Verificado el 2026-11-28 con Next.js 16.4.6: el estado en `globalThis` se conserva cuando `dev` recarga la ruta.
 
 **Referencias:**
