@@ -102,6 +102,12 @@ button:disabled { cursor: default; opacity: 0.55; }
 }
 .phone-head { margin: 8px 8px 0; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .phone-head h2 { font-size: 1rem; }
+.who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+.levels { display: inline-flex; padding: 3px; background: var(--sunken); border-radius: 999px; }
+.levels button { min-height: 30px; padding: 4px 11px; background: transparent; border-color: transparent; border-radius: 999px; color: var(--muted); font-size: 0.8rem; font-weight: 500; }
+.levels button[aria-pressed='true'] { background: var(--surface); border-color: var(--line); color: var(--ink); font-weight: 700; }
+.balance-line { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 8px; }
+.wallet { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-bottom: 2px; padding: 6px 11px; border-radius: 999px; color: var(--accent); font-size: 0.8rem; }
 .label, .balance-empty { color: var(--muted); font-size: 0.8rem; }
 .amount { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
 .amount small, .amount-other small { color: var(--muted); font-size: 0.75rem; font-weight: 500; letter-spacing: 0; }
@@ -136,15 +142,32 @@ button:disabled { cursor: default; opacity: 0.55; }
 }
 .actions[data-even] button:nth-child(-n + 2) { min-width: 96px; }
 
-.composer { display: flex; gap: 8px; padding: 8px; border-top: 1px solid var(--line); }
+.composer { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-top: 1px solid var(--line); }
+.composer-row { display: flex; gap: 8px; }
 .composer input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
-.composer button { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.composer-row button { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.voice { display: flex; flex-direction: column; gap: 4px; }
+.mic { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.voice [role='status']:empty { position: absolute; }
 
-/* The simple level: larger type and full-width buttons. */
+/* ---------- cards ---------- */
+.card { align-self: stretch; padding: 10px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.card-note { color: var(--muted); font-size: 0.8rem; }
+.card-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+.card-row dd { display: flex; flex-direction: column; align-items: flex-end; }
+.card-row b { font-size: 1.2em; }
+.simulated { display: inline-block; padding: 2px 10px; background: var(--pending-soft); border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+.code { font-size: 1.5em; font-weight: 700; letter-spacing: 0.25em; }
+
+/* The simple level: larger type, full-width buttons and the current message highlighted. */
 .phone[data-level='simple'] .log, .phone[data-level='simple'] .composer { font-size: 1.25rem; }
+.phone[data-level='simple'] .jev-label { font-size: inherit; }
+.phone[data-level='simple'] .card-note, .phone[data-level='simple'] .simulated { font-size: 1rem; }
+.phone[data-level='simple'] .message:not([data-current]) .bubble { background: var(--canvas); color: var(--muted); }
+.phone[data-level='simple'] .message[data-current] .bubble { max-width: 100%; border: 2px solid var(--accent); }
 .phone[data-level='simple'] .actions { align-self: stretch; flex-direction: column; }
 .phone[data-level='simple'] .actions button { min-height: 52px; }
-.phone[data-level='compact'] .log { font-size: 0.9rem; }
+.phone[data-level='compact'] .log, .phone[data-level='compact'] .composer { font-size: 0.875rem; }
 
 /* ---------- presenter controls and tabs ---------- */
 .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

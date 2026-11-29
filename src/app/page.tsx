@@ -26,8 +26,8 @@ export default function Page() {
 
   const phone = (id: 'andres' | 'rosa') => state && (
     <div className="view" data-view={id} data-active={tab === id || undefined}>
-      <Phone user={state.users[id]}>
-        <Chat messages={state.chats[id]} busy={busy} onAction={send} />
+      <Phone user={state.users[id]} busy={busy} onAction={send}>
+        <Chat messages={state.chats[id]} users={state.users} busy={busy} onAction={send} />
       </Phone>
     </div>
   );
