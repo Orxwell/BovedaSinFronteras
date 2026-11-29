@@ -1,141 +1,67 @@
-# BovedaSinFronteras
+# Bóveda Sin Fronteras
 
-Solución FinTech orientada a potenciar el ecosistema financiero de Belo en Latinoamérica mediante la optimización transaccional, sistemas agénticos de IA para recomendaciones financieras y prevención de fraudes, y una experiencia de usuario intuitiva que simplifique el uso de dólares digitales.
+Demo para el reto de Belo **"Plata sin fronteras"**: una sola historia de punta a punta en la que Andrés, en Chile, le envía plata a su mamá Rosa, en Colombia, que nunca tuvo cuenta bancaria. En el camino, un vigilante antiestafa frena un pago que un falso asesor de Belo le pide a Rosa.
 
----
+> [!IMPORTANT]
+> Todo es ficticio y simulado: las personas, los datos, los tiempos, los rieles de pago, el registro y los juicios de IA. Ninguna IA mueve, congela ni libera plata.
 
-> [!NOTE]
-> Este proyecto tiene como objetivo potenciar el ecosistema financiero de Belo en Latinoamérica mediante la implementación de soluciones tecnológicas que optimicen la eficiencia transaccional, la seguridad financiera, la personalización de servicios y la accesibilidad a los dólares digitales.
+## Para quién
 
-La propuesta se fundamenta en cuatro pilares estratégicos:
+Para personas que mueven plata entre países de Latinoamérica: migrantes, freelancers y sus familias, incluidas personas mayores que nunca usaron un banco ni una app financiera. La misma interfaz sirve a quien la usa por primera vez (nivel **Sencillo**: letra grande, frases completas) y a quien domina la tecnología (nivel **Compacto**).
 
-- **Optimización transaccional:** reducción de costos operativos, tiempos de procesamiento y tasas de rechazo mediante la optimización de la lógica de negocio.
-- **Inteligencia financiera agéntica:** implementación de sistemas agénticos de inteligencia artificial capaces de generar recomendaciones financieras personalizadas a partir de la información inicial del cliente, sin depender de un historial bancario previo.
-- **Prevención inteligente de fraudes:** desarrollo de sistemas agénticos de IA para la detección de actividades fraudulentas, identificación de riesgos y notificación a los organismos de control pertinentes, conforme a los marcos regulatorios aplicables.
-- **Experiencia de usuario (UX/UI):** diseño de interfaces intuitivas y accesibles que reduzcan la complejidad percibida de las operaciones financieras con dólares digitales.
+## La historia
 
-El propósito es contribuir a la construcción de un ecosistema financiero transfronterizo más eficiente, inteligente, seguro e inclusivo para Latinoamérica.
+| # | Momento | Qué se ve |
+|---|---|---|
+| 1 | **Enviar a alguien sin cuenta** | Andrés envía US$200 al celular de Rosa. El pago no se rechaza: el grafo recorre débito, tasa fijada, vigilante y controles antilavado, y se detiene en "Esperando a Rosa". La plata queda reservada para ella. |
+| 2 | **Primera vez** | Rosa recibe un link estilo WhatsApp (simulado). Una pregunta elige su nivel, confirma su celular con un código simulado, recibe COP 800.000 y elige guardarlos en pesos o en dólares digitales. |
+| 3 | **Velocidad** | Andrés envía US$20 más. Rosa ya tiene cuenta y recibe en 740 ms (simulado). |
+| 4 | **Estafa frenada** | A las 22:40, Rosa intenta enviar todo su saldo a una llave nueva. El vigilante pausa y pregunta. Rosa responde, por voz o por escrito, que la llamó "uno de Belo". Los juicios simulados de Jev detectan suplantación y el pago queda retenido. Rosa puede llamar a Andrés, y a él le llega un aviso. En pantalla, los paneles "Vigilante" y "Jev (simulado)" muestran las reglas que saltaron, el puntaje, los juicios y la línea que decidió. |
+| 5 | **Compra falsa** | Rosa paga COP 150.000 a una tienda. El riesgo es bajo: el pago pasa con un aviso suave y ella decide si continúa. |
 
----
+Aún no construidos: el reporte "Me estafaron" (segunda parte del momento 5) y el asesor de ahorro (momento 6).
 
-## Índice
+## Cómo correrlo
 
-- [BóvedaSinFronteras](#bovedasinfronteras)
-  - [Índice](#índice)
-  - [Contexto](#contexto)
-  - [A Quién Le Sirve](#a-quién-le-sirve)
-  - [Ideas Para Arrancar](#ideas-para-arrancar)
-  - [Qué Entra Y Qué No](#qué-entra-y-qué-no)
-  - [Entregable](#entregable)
-  - [Tu Belotag](#tu-belotag)
-  - [Cómo Se Evalúe](#cómo-se-evalúa)
-  - [Súmale El Reto Extra: Construye En Público](#súmale-el-reto-extra--construye-en-público)
+Requisitos: Node 24 o superior y pnpm (la versión está en `packageManager` de `package.json`).
 
----
+```bash
+pnpm install --frozen-lockfile
+pnpm dev        # desarrollo en http://127.0.0.1:3000
+pnpm verify     # typecheck + pruebas + build; es lo mismo que corre en CI
+```
 
-## Contexto
+Para la demo en vivo, o para abrirla desde un teléfono o tablet en la misma red, usa el build de producción, que escucha en `0.0.0.0` y respeta `PORT`:
 
-Millones de latinoamericanos viven entre fronteras: mandan plata a su familia, cobran en otra moneda o ahorran en dólares para protegerse de la inflación, muchas veces con comisiones altas, transferencias que tardan días o pagos rechazados.
+```bash
+pnpm build && pnpm start    # http://localhost:3000 o http://<IP-del-computador>:3000
+```
 
-Belo resuelve esto con cuentas, tarjetas, pagos y dólares digitales en varios países de la región, y quiere ideas nuevas para hacerlo mejor.
+El estado vive en memoria: se pierde al reiniciar el servidor, y el botón "Reiniciar" lo devuelve al inicio. Todas las pestañas abiertas ven el mismo estado.
 
----
+## Arquitectura
 
-###### BóvedaSinFronteras (enlaces)
-> *Volver al índice:* [Índice](#index)
+Una sola app Next.js (App Router) en TypeScript estricto, sin base de datos ni dependencias fuera de Next y React. La lógica vive en `src/domain/`, TypeScript puro sin imports del framework: el dinero en enteros, el libro de saldos, los pagos por reclamar, el vigilante (reglas deterministas R1–R7 y T1–T2 con un puntaje que decide entre pasar, avisar, pausar o retener), los juicios de Jev simulados y la política que los combina. La ruta `/api/demo` valida cada acción antes de despacharla y devuelve el estado; la interfaz (`src/ui/`) lo dibuja y lo consulta cada 1,5 s. Decisiones en [`docs/adr/`](docs/adr/).
 
----
+## Qué es simulado
 
-## A Quién Le Sirve
+- **Jev** (System One de TypeSafe): sus juicios salen de fixtures con coincidencia por palabras clave, no de una llamada en vivo. Cada juicio lleva el rótulo "Respuesta simulada de Jev (ilustrativa)". Si la frase no coincide con ningún caso, no hay juicio: la app vuelve a preguntar con botones Sí y No.
+- **Los tiempos** del grafo (540 ms, 740 ms) son ilustrativos, no medidos.
+- **Los rieles de pago, el cambio y el KYC**: no hay integración real. La tasa es ficticia: 4.000 COP por dólar.
+- **El link de WhatsApp, el SMS, el código de un solo uso y las llamadas** se muestran como tarjetas rotuladas "Simulado".
+- **Los datos**: personas, números y llaves son inventados.
+- **La voz** usa el reconocimiento del navegador (mejor en Chrome), que envía el audio al fabricante del navegador. Siempre se puede escribir.
 
-A migrantes, freelancers, trabajadores remotos y familias que mueven plata entre países, y a personas que hoy están fuera del sistema bancario.
+## Lo que no hace
 
----
+- **Ninguna IA ni agente mueve, congela ni libera plata.** Los juicios de IA solo pueden pausar un pago o retenerlo mediante una política escrita en código, y una retención nunca mueve plata. La persona confirma o cancela cada pago.
+- **No notifica a autoridades ni a organismos de control.** Una retención preventiva tras un reporte solo se pone en cola para revisión humana.
+- **No genera texto:** toda frase visible está escrita de antemano por una persona.
+- **No hace llamadas de red** a proveedores de IA.
 
-###### BóvedaSinFronteras (enlaces)
-> *Volver al índice:* [Índice](#index)
+## Más
 
----
-
-## Ideas Para Arrancar
-
-* **Pagos entre países:** mover plata entre países de LATAM más barato, más rápido y con menos rechazos.
-
-*	**Finanzas para quien no tiene banco:** ayudar a alguien sin historial bancario a ahorrar, pedir un crédito o invertir.
-
-*	**Seguridad sin fricción:** detectar fraudes o estafas en el momento, sin arruinarle la experiencia a la persona.
-
-*	**Tu primera vez:** que alguien que nunca usó dólares digitales entienda qué son y haga su primera operación en minutos.
-
-Son solo un punto de partida, el reto está abierto a lo que creas que hace falta construir.
-
----
-
-## Qué Entra Y Qué No
-
-*	**Entra:** prototipos funcionales con datos simulados o servicios públicos.
-
-*	**No entra:** soluciones que usen datos reales de usuarios, que propongan evadir controles regulatorios o que dependan de agentes que operan solos con la plata de la persona, que es el foco del reto Banca agéntica.
-
----
-
-###### BóvedaSinFronteras (enlaces)
-> *Volver al índice:* [Índice](#index)
-
----
-
-## Entregable
-
-Pitch, demo y repositorio público. La demo muestra el flujo completo desde el punto de vista de la persona que usa la solución.
-
----
-
-###### BóvedaSinFronteras (enlaces)
-> *Volver al índice:* [Índice](#index)
-
----
-
-## Tu Belotag
-
-Si tienes cuenta en Belo, registra tu belotag (tu nombre de usuario en Belo) en Equipos.
-
----
-
-###### BóvedaSinFronteras (enlaces)
-> *Volver al índice:* [Índice](#index)
-
----
-
-## Cómo Se Evalúa
-
-Los retos 1, 2 y 3 se califican con los mismos 5 criterios, en una escala de 1 a 5, y el top 10 de cada reto pasa a la final.
-
-*	**Impacto en el reto (30%):** ¿resuelve el problema real que planteó el sponsor?
-
-*	**Innovación (20%):** ¿va más allá de lo obvio y usa la IA con intención?
-
-*	**Viabilidad técnica (20%):** ¿funciona de punta a punta? En el reto no code, ¿el prototipo es claro y coherente?
-
-*	**Viabilidad de implementación (20%):** ¿el sponsor podría llevarlo a producto o probarlo pronto?
-
-*	**Presentación (10%):** ¿se entiende el problema, la solución y para quién es?
-
----
-
-###### BóvedaSinFronteras (enlaces)
-> *Volver al índice:* [Índice](#index)
-
----
-
-## Súmale El Reto Extra: Construye En Público
-
-Construye en Público se suma a este reto: si cuentas en redes lo que construyes, también compites ahí.
-
-Manda tus publicaciones al grupo de WhatsApp de Construye en Público desde que arranca el hackathon hasta el martes 1 de diciembre.
-
-Las reglas están en Recursos, en Reto extra: Construye en Público.
-
----
-
-###### BóvedaSinFronteras (enlaces)
-> *Volver al índice:* [Índice](#index)
+- [Planteamiento del reto](docs/reto-belo-plata-sin-fronteras.md)
+- [Diseño de la demo](docs/superpowers/specs/2026-11-27-plata-sin-fronteras-demo-design.md)
+- [Guion de la demo](docs/demo-guion.md)
+- [Hoja de ruta](docs/hoja-de-ruta-prs.md)
