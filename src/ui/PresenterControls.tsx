@@ -11,11 +11,13 @@ const BEATS: { beat: BeatId; short: string; label: string }[] = [
 ];
 const CONFIRM_MS = 4000;
 
+/** The moments of the script, the one tapped last highlighted, and a reset that takes two taps. */
 export function PresenterControls({ busy, onAction }: {
   busy: boolean; onAction: (body: ActionBody) => void;
 }) {
   // Reset wipes the state everyone shares, so it takes a second tap.
   const [confirming, setConfirming] = useState(false);
+  const [last, setLast] = useState<BeatId | null>(null);
   useEffect(() => {
     if (!confirming) return;
     const timer = setTimeout(() => setConfirming(false), CONFIRM_MS);
@@ -24,30 +26,36 @@ export function PresenterControls({ busy, onAction }: {
 
   const reset = () => {
     setConfirming(!confirming);
-    if (confirming) onAction({ type: 'reset' });
+    if (!confirming) return;
+    setLast(null);
+    onAction({ type: 'reset' });
   };
 
   return (
     <nav className="controls" aria-label="Controles del presentador">
-      {BEATS.map(({ beat, short, label }) => (
-        <button key={beat} type="button" disabled={busy} aria-label={label}
-          onClick={() => { setConfirming(false); onAction({ type: 'beat', beat }); }}>
-          <span className="wide">{label}</span>
-          <span className="narrow">{short}</span>
-        </button>
-      ))}
+      <div className="moments">
+        {BEATS.map(({ beat, short, label }) => (
+          <button key={beat} type="button" disabled={busy} aria-label={label} data-current={last === beat || undefined}
+            onClick={() => { setConfirming(false); setLast(beat); onAction({ type: 'beat', beat }); }}>
+            <span className="wide">{label}</span>
+            <span className="narrow">{short}</span>
+          </button>
+        ))}
+      </div>
       <button type="button" className="reset" disabled={busy} data-confirming={confirming || undefined}
-        aria-label={confirming ? 'Confirmar reinicio' : 'Reiniciar'} onClick={reset}>
-        <span className="wide">{confirming ? '¿Seguro? Toca otra vez' : 'Reiniciar'}</span>
-        <span className="narrow">
-          {confirming ? '¿Seguro?' : (
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75"
+          aria-label={confirming ? 'Confirmar reinicio' : 'Reiniciar'} title="Reiniciar" onClick={reset}>
+          {confirming ? (
+            <>
+              <span className="wide">¿Seguro? Toca otra vez</span>
+              <span className="narrow">¿Seguro?</span>
+            </>
+          ) : (
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M4 12a8 8 0 1 0 2.5-5.8" />
               <path d="M4 4v5h5" />
             </svg>
           )}
-        </span>
       </button>
     </nav>
   );

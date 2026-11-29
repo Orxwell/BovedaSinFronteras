@@ -91,6 +91,12 @@ export function currentFrom(messages: ChatMessage[]): number {
   return prompt ? messages.indexOf(prompt) : Math.max(messages.length - 1, 0);
 }
 
+/** The current message waits for an answer: buttons to tap or text to write. */
+export function hasOpenDecision(messages: ChatMessage[]): boolean {
+  const current = messages.at(currentFrom(messages));
+  return current !== undefined && !current.answered && (current.buttons.length > 0 || current.expectsText !== null);
+}
+
 export function voiceErrorKind(error: string): 'blocked' | 'ignore' | 'retry' {
   if (error === 'not-allowed' || error === 'service-not-allowed') return 'blocked';
   return error === 'aborted' ? 'ignore' : 'retry';
