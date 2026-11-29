@@ -24,8 +24,9 @@ Quien mira la demo entiende por qué el pago es rápido y por qué el vigilante 
 - Carril punteado "Compensación entre países en dólares digitales (después, por lotes)", con un punto tras cada pago completado entre países.
 - La vista del vigilante se abre cuando el nivel es `pause` o `hold`, hay respuesta escrita o el pago fue retenido:
   - **Reglas:** razones, pesos, puntaje y nivel.
-  - **Jev (simulado):** la respuesta escrita, cada pregunta con su respuesta (si es de opción, el texto de la opción elegida) y `JEV_LABEL`. Se muestra sola al llegar la respuesta.
+  - **Jev (simulado):** la respuesta escrita, cada pregunta con su respuesta (si es de opción, el texto de la opción elegida). Se muestra sola al llegar la respuesta.
   - **Decisión:** la línea de `describeDecision`; mientras la pausa está abierta, "Esperando la respuesta de {nombre}". Una retención solo por reglas o por una retención anterior no muestra línea.
+  - **Rótulo:** `JEV_LABEL` va bajo la decisión, visible en las dos pestañas, siempre que haya una respuesta de Jev.
 - En teléfono, el mismo contenido en la pestaña "Pago".
 
 ## Restricciones

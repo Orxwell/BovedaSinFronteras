@@ -37,7 +37,7 @@ function Jev({ pause }: { pause: PauseRecord | null }) {
           );
         })}
       </dl>
-      <p className="jev-note">{response ? JEV_LABEL : 'Sin coincidencia en el guion: no hay respuesta de Jev.'}</p>
+      {!response && <p className="jev-note">Sin coincidencia en el guion: no hay respuesta de Jev.</p>}
     </>
   );
 }
@@ -61,6 +61,8 @@ export function WatchdogView({ state, payment }: { state: DemoState; payment: Pa
         </div>
       </section>
       {line && <p className="decision" role="status">{line}</p>}
+      {/* Outside the tabs: the judgment in the line above stays labelled on both of them. */}
+      {payment.pause?.response && <p className="jev-note">{JEV_LABEL}</p>}
     </>
   );
 }
