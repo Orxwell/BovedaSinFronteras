@@ -36,8 +36,8 @@ export function decisionLine(state: DemoState, payment: Payment): string | null 
   return `Esperando la respuesta de ${state.users[payment.fromUserId].name}`;
 }
 
-const percent = (share: number) => `${Math.round(share * 100)} %`;
-const decimal = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
+export const percent = (share: number) => `${Math.round(share * 100)} %`;
+export const decimal = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
 
 export function formatAnswer(
   question: SystemOneRequest['questions'][string], answer: NoulAnswer | ChoiceAnswer | ScoreAnswer,
