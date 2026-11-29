@@ -17,3 +17,6 @@ node_modules/
 .env*
 !.env.example
 *.pem
+
+# Team pitch notes: kept local
+/docs/pitch.md
