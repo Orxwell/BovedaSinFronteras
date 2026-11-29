@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import type { ActionBody, BeatId } from '../domain/types.ts';
 
 const BEATS: { beat: BeatId; short: string; label: string }[] = [
-  { beat: 'b1-first-send', short: '1', label: '1 · Andrés envía US$200' },
-  { beat: 'b3-second-send', short: '3', label: '3 · Andrés envía US$20' },
+  { beat: 'b1-first-send', short: '1', label: '1 · Andrés envía 200 USDC' },
+  { beat: 'b3-second-send', short: '3', label: '3 · Andrés envía 20 USDC' },
   { beat: 'b4-scam-attempt', short: '4', label: '4 · Llamada del estafador' },
   { beat: 'b5-fake-purchase', short: '5', label: '5 · Compra falsa' },
 ];

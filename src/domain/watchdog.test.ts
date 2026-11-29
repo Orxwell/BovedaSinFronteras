@@ -104,7 +104,7 @@ test('levels start at 25, 50 and 80', () => {
 });
 
 test('beat 1: first send to mother is allow', () => {
-  const result = evaluate(pay(20_000, 'USD'), {
+  const result = evaluate(pay(20_000, 'USDC'), {
     ...base, balanceMinor: 124_000, isFirstPaymentToKey: true,
     historyMinor: [15_000, 65_000, 32_000, 41_000], hourLocal: 10, keyRegisteredAt: null,
   });

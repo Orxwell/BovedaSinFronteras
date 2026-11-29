@@ -10,7 +10,7 @@ type Raw = Record<string, unknown>;
 type ActionType = ActionBody['type'];
 
 // Written as records so the compiler fails if a union member is missing.
-const CURRENCIES: Record<Currency, true> = { USD: true, COP: true };
+const CURRENCIES: Record<Currency, true> = { USDC: true, COP: true };
 const LEVELS: Record<UiLevel, true> = { simple: true, compact: true };
 const ANSWERS: Record<'yes' | 'no', true> = { yes: true, no: true };
 const BEATS: Record<BeatId, true> = {

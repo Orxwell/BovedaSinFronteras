@@ -4,7 +4,7 @@ import { nextId, pushMessage } from './chat.ts';
 import { createClaim } from './claims.ts';
 import { REASON_COPY } from './copy.ts';
 import { judgePauseAnswer } from './jev.ts';
-import { copToUsd, formatMoney, isValidMinor, usdToCop } from './money.ts';
+import { copToUsdc, formatMoney, isValidMinor, usdcToCop } from './money.ts';
 import type { Currency, Money } from './money.ts';
 import { decideAfterPause } from './policy.ts';
 import type {
@@ -115,7 +115,7 @@ export function buildWatchdogContext(state: DemoState, intent: PaymentIntent): W
 
 export function convert(amount: Money, to: Currency): Money {
   if (amount.currency === to) return { ...amount };
-  return to === 'COP' ? usdToCop(amount) : copToUsd(amount);
+  return to === 'COP' ? usdcToCop(amount) : copToUsdc(amount);
 }
 
 function execute(state: DemoState, payment: Payment): void {

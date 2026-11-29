@@ -1,5 +1,5 @@
 // The parts of the interface that can go wrong quietly, kept free of React so they can be tested.
-import { usdToCop } from '../domain/money.ts';
+import { usdcToCop } from '../domain/money.ts';
 import type { Currency, Money } from '../domain/money.ts';
 import type { ActionBody, ChatButton, ChatMessage, TextTarget, User } from '../domain/types.ts';
 
@@ -66,16 +66,16 @@ export function newActionId(): string {
   return Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(16)).join('-');
 }
 
-const CURRENCY_LABELS: Record<Currency, string> = { COP: 'Pesos', USD: 'Dólares' };
+const CURRENCY_LABELS: Record<Currency, string> = { COP: 'Pesos', USDC: 'USDC' };
 
 type BalanceRow = { label: string; amount: Money; equivalent: Money | null };
 
 /** What the balance card shows: the home currency first, dollars also valued in pesos. */
 export function balanceSummary({ balances, homeCurrency, savingsCop }: User): { rows: BalanceRow[]; totalCop: Money } {
-  const order: Currency[] = homeCurrency === 'USD' ? ['USD', 'COP'] : ['COP', 'USD'];
+  const order: Currency[] = homeCurrency === 'USDC' ? ['USDC', 'COP'] : ['COP', 'USDC'];
   const rows: BalanceRow[] = order.map((currency) => {
     const amount: Money = { currency, minor: balances[currency] };
-    const equivalent = currency === 'USD' && amount.minor > 0 ? usdToCop(amount) : null;
+    const equivalent = currency === 'USDC' && amount.minor > 0 ? usdcToCop(amount) : null;
     return { label: CURRENCY_LABELS[currency], amount, equivalent };
   });
   if (savingsCop > 0) rows.push({ label: 'Ahorro', amount: { currency: 'COP', minor: savingsCop }, equivalent: null });

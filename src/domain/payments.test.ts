@@ -21,7 +21,7 @@ function registeredRosa(): DemoState {
   Object.assign(state.keys['tel:rosa.demo'], { ownerId: 'rosa', registeredAt: NIGHT - 5 * 60_000 });
   state.payments.push({
     ...state.payments[0], id: 'pay-beat1', toKey: 'tel:rosa.demo',
-    amount: { currency: 'USD', minor: 20_000 }, createdAt: MORNING - 5 * 60_000,
+    amount: { currency: 'USDC', minor: 20_000 }, createdAt: MORNING - 5 * 60_000,
   });
   return state;
 }
@@ -29,7 +29,7 @@ function registeredRosa(): DemoState {
 const cop = (minor: number, toKey = '@seguridad.belo'): PaymentIntent =>
   ({ fromUserId: 'rosa', toKey, amount: { currency: 'COP', minor } });
 const toMother: PaymentIntent =
-  { fromUserId: 'andres', toKey: 'tel:rosa.demo', amount: { currency: 'USD', minor: 2_000 } };
+  { fromUserId: 'andres', toKey: 'tel:rosa.demo', amount: { currency: 'USDC', minor: 2_000 } };
 const notice = () => cop(150_000, '@ofertas.tienda');
 
 function send(state: DemoState, intent: PaymentIntent): Payment {
@@ -91,10 +91,10 @@ test('an allowed payment completes and converts the credit', () => {
   assert.equal(payment.status, 'completed');
   assert.deepEqual(steps(payment), ALL_DONE);
   assert.equal(payment.trace.reduce((sum, t) => sum + t.ms, 0), 740);
-  assert.deepEqual(payment.credited, { currency: 'COP', minor: 80_000 });
-  assert.equal(state.users.andres.balances.USD, 122_000);
-  assert.equal(state.users.rosa.balances.COP, 960_000);
-  assert.match(last(state, 'andres').text, /US\$20/);
+  assert.deepEqual(payment.credited, { currency: 'COP', minor: 69_813 });
+  assert.equal(state.users.andres.balances.USDC, 122_000);
+  assert.equal(state.users.rosa.balances.COP, 949_813);
+  assert.match(last(state, 'andres').text, /20 USDC/);
   assert.match(last(state, 'rosa').text, /Andrés/);
 });
 
@@ -313,7 +313,7 @@ test('after a hold, the same sender and key start held, even after cancelling', 
   // Another key and another sender are not affected.
   assert.notEqual(send(state, notice()).status, 'held');
   assert.notEqual(
-    send(state, { fromUserId: 'andres', toKey: '@seguridad.belo', amount: { currency: 'USD', minor: 1_000 } }).status,
+    send(state, { fromUserId: 'andres', toKey: '@seguridad.belo', amount: { currency: 'USDC', minor: 1_000 } }).status,
     'held',
   );
 });
@@ -349,7 +349,7 @@ test('a hold on another key or sender does not hold a waiting payment', () => {
 test('a hold without a trusted contact offers a simulated call to Belo', () => {
   const state = registeredRosa();
   state.keys['@seguridad.belo'].reportStatus = 'confirmed';
-  const payment = send(state, { fromUserId: 'andres', toKey: '@seguridad.belo', amount: { currency: 'USD', minor: 1_000 } });
+  const payment = send(state, { fromUserId: 'andres', toKey: '@seguridad.belo', amount: { currency: 'USDC', minor: 1_000 } });
   assert.equal(payment.status, 'held');
   const message = last(state, 'andres');
   assert.deepEqual(labels(message), ['Llamar a Belo', 'Cancelar pago']);
@@ -371,7 +371,7 @@ test('an open pause stops another send to the same key', () => {
   assert.match(last(state, 'rosa').text, /^No enviamos nada\. Primero responde/);
   // Another key and another sender are not affected.
   assert.ok(sendPayment(state, notice()));
-  assert.ok(sendPayment(state, { fromUserId: 'andres', toKey: '@seguridad.belo', amount: { currency: 'USD', minor: 1_000 } }));
+  assert.ok(sendPayment(state, { fromUserId: 'andres', toKey: '@seguridad.belo', amount: { currency: 'USDC', minor: 1_000 } }));
   answerPause(state, payment.id, 'no');
   assert.ok(sendPayment(state, cop(1_000)));
 });
@@ -407,7 +407,7 @@ test('cancelling an unanswered pause locks the key for that sender', () => {
   assert.match(last(state, 'rosa').text, /^No enviamos nada\..*bloqueada/);
   // Another key and another sender are not affected.
   assert.ok(sendPayment(state, notice()));
-  assert.ok(sendPayment(state, { fromUserId: 'andres', toKey: '@seguridad.belo', amount: { currency: 'USD', minor: 1_000 } }));
+  assert.ok(sendPayment(state, { fromUserId: 'andres', toKey: '@seguridad.belo', amount: { currency: 'USDC', minor: 1_000 } }));
 });
 
 test('cancelling after answering the pause does not lock the key', () => {
@@ -444,7 +444,7 @@ test('a key confirmed by compliance holds the first payment', () => {
 
 test('invalid payments are explained and change nothing else', () => {
   const state = registeredRosa();
-  Object.assign(state.users.mule1, { registered: false, balances: { USD: 0, COP: 5_000 } });
+  Object.assign(state.users.mule1, { registered: false, balances: { USDC: 0, COP: 5_000 } });
   const before = { money: money(state), payments: state.payments.length };
   const intents: PaymentIntent[] = [
     ...[0, -1, 1.5, 880_001].map((minor) => cop(minor)),
@@ -492,7 +492,7 @@ test('calling from the pause message leaves the question open', () => {
 
 test('a button left over from before a reset cannot confirm a newer payment', () => {
   const intent = (minor: number) => ({
-    type: 'send', fromUserId: 'andres', toKey: '@seguridad.belo', amount: { currency: 'USD', minor },
+    type: 'send', fromUserId: 'andres', toKey: '@seguridad.belo', amount: { currency: 'USDC', minor },
   }) as const;
   let state = dispatch(seedState(), { id: 'old-send', ...intent(1_000) });
   const stale = last(state, 'andres');
@@ -513,7 +513,7 @@ test('a button left over from before a reset cannot confirm a newer payment', ()
 test('a payment too small to be worth one cent is rejected and keeps the money', () => {
   const state = registeredRosa();
   const before = { money: money(state), payments: state.payments.length };
-  assert.equal(sendPayment(state, cop(39, '@andres.demo')), null);
+  assert.equal(sendPayment(state, cop(34, '@andres.demo')), null);
   assert.deepEqual({ money: money(state), payments: state.payments.length }, before);
   assert.match(last(state, 'rosa').text, /^No enviamos nada\./);
 });
@@ -535,7 +535,7 @@ test('the same send action twice creates one payment', () => {
   dispatch(state, action);
   dispatch(state, action);
   assert.equal(state.payments.length, count + 1);
-  assert.equal(state.users.andres.balances.USD, 122_000);
+  assert.equal(state.users.andres.balances.USDC, 122_000);
   assert.deepEqual(Object.keys(state.payments.at(-1) ?? {}).includes('type'), false);
 });
 

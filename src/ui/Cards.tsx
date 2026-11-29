@@ -1,4 +1,4 @@
-import { formatMoney, FX_USD_COP } from '../domain/money.ts';
+import { formatMoney, FX_TEXT } from '../domain/money.ts';
 import type { Card, User, UserId } from '../domain/types.ts';
 import { balanceSummary } from './chat-logic.ts';
 
@@ -22,8 +22,7 @@ function BalanceCard({ user }: { user: User }) {
           <dd><b>{formatMoney(totalCop)}</b></dd>
         </div>
       </dl>
-      {/* The peso sign is dropped because the sentence already says pesos. */}
-      <p className="card-note">Tasa ficticia: {formatMoney({ currency: 'COP', minor: FX_USD_COP }).slice(1)} pesos por dólar.</p>
+      <p className="card-note">Tasa de la demo (TRM): {FX_TEXT} pesos por USDC.</p>
     </div>
   );
 }

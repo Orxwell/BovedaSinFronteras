@@ -19,11 +19,11 @@ type Beat = {
 const BEATS: Record<BeatId, Beat> = {
   'b1-first-send': {
     at: '2026-11-28T15:00:00Z', fromUserId: 'andres', toKey: 'tel:rosa.demo',
-    amount: { currency: 'USD', minor: 20_000 },
+    amount: { currency: 'USDC', minor: 20_000 },
   },
   'b3-second-send': {
     at: '2026-11-28T15:05:00Z', fromUserId: 'andres', toKey: 'tel:rosa.demo',
-    amount: { currency: 'USD', minor: 2_000 },
+    amount: { currency: 'USDC', minor: 2_000 },
   },
   // 22:40 in Bogotá.
   'b4-scam-attempt': { at: '2026-11-29T03:40:00Z', fromUserId: 'rosa', toKey: '@seguridad.belo', amount: null },
