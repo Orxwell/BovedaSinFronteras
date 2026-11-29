@@ -1,0 +1,13 @@
+# Render Blueprint (ADR-001): one free web service, one instance, state in memory.
+# Node comes from .node-version (26, same as CI). pnpm is pinned to packageManager in package.json.
+services:
+  - type: web
+    name: boveda-sin-fronteras
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm install -g pnpm@11.29.0 && pnpm install --frozen-lockfile && pnpm build
+    # next start listens on 0.0.0.0 and on PORT, which Render sets (10000 by default).
+    startCommand: pnpm start
+    autoDeployTrigger: commit
+    healthCheckPath: /
