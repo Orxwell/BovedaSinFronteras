@@ -144,5 +144,5 @@ export function keepIn(state: DemoState, userId: UserId, currency: Currency): vo
 
 export function showJars(state: DemoState, userId: UserId): void {
   const user = getUser(state, userId);
-  pushMessage(state, user.id, { text: 'Estos son tus frascos.', card: { kind: 'jars', userId: user.id } });
+  pushMessage(state, user.id, { text: 'Esta es tu plata.', card: { kind: 'jars', userId: user.id } });
 }

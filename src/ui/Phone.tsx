@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react';
 import { formatMoney } from '../domain/money.ts';
 import type { Currency } from '../domain/money.ts';
-import type { User } from '../domain/types.ts';
+import type { ActionBody, UiLevel, User } from '../domain/types.ts';
+
+const LEVELS: { id: UiLevel; label: string }[] = [
+  { id: 'simple', label: 'Sencillo' },
+  { id: 'compact', label: 'Compacto' },
+];
 
 function Balance({ user }: { user: User }) {
-  if (!user.registered) return <p className="balance-empty">Aún sin cuenta</p>;
   const home = user.homeCurrency;
   const other: Currency = home === 'COP' ? 'USD' : 'COP';
   const money = (currency: Currency) => formatMoney({ currency, minor: user.balances[currency] });
@@ -18,14 +22,43 @@ function Balance({ user }: { user: User }) {
 }
 
 /** One person's phone: who they are, what they have and their conversation. */
-export function Phone({ user, children }: { user: User; children: ReactNode }) {
+export function Phone({ user, busy, onAction, children }: {
+  user: User; busy: boolean; onAction: (body: ActionBody) => void; children: ReactNode;
+}) {
   // Until the person chooses, the simple level is the safe default.
   const level = user.level ?? 'simple';
   return (
     <section className="phone" data-level={level} aria-label={`Teléfono de ${user.name}`}>
       <header className="phone-head">
-        <h2>{user.name}</h2>
-        <Balance user={user} />
+        <div className="who">
+          <h2>{user.name}</h2>
+          {/* Only with an account: before that, choosing a level answers the sign-up question. */}
+          {user.registered && (
+            <div className="levels" role="group" aria-label={`Nivel de ${user.name}`}>
+              {LEVELS.map(({ id, label }) => (
+                <button key={id} type="button" aria-pressed={level === id} disabled={busy}
+                  onClick={() => { if (level !== id) onAction({ type: 'set-level', userId: user.id, level: id }); }}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        {!user.registered ? <p className="balance-empty">Aún sin cuenta</p> : (
+          <div className="balance-line">
+            <Balance user={user} />
+            <button type="button" className="wallet" disabled={busy}
+              onClick={() => onAction({ type: 'show-jars', userId: user.id })}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.75"
+                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M17 7V5a1 1 0 0 0-1-1H6a2 2 0 0 0-2 2v1" />
+                <rect x="4" y="7" width="16" height="13" rx="2" />
+                <path d="M16 13.5h.01" />
+              </svg>
+              Mi plata
+            </button>
+          </div>
+        )}
       </header>
       {children}
     </section>

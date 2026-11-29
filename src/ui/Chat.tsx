@@ -3,15 +3,21 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { JEV_LABEL } from '../domain/copy.ts';
-import type { ActionBody, ChatMessage } from '../domain/types.ts';
-import { needsEvenWeight, openTextPrompt, textAction } from './chat-logic.ts';
+import type { ActionBody, ChatMessage, User, UserId } from '../domain/types.ts';
+import { CardView } from './Cards.tsx';
+import { currentFrom, needsEvenWeight, openTextPrompt, textAction } from './chat-logic.ts';
+import { VoiceInput } from './VoiceInput.tsx';
 
 type Send = (body: ActionBody, messageId?: string) => Promise<boolean>;
+const MAX_CHARS = 500;
 
-function Message({ message, busy, onAction }: { message: ChatMessage; busy: boolean; onAction: Send }) {
+function Message({ message, current, users, busy, onAction }: {
+  message: ChatMessage; current: boolean; users: Record<UserId, User>; busy: boolean; onAction: Send;
+}) {
   return (
-    <li className="message" data-from={message.from}>
+    <li className="message" data-from={message.from} data-current={current || undefined}>
       <p className="bubble">{message.text}</p>
+      {message.card && <CardView card={message.card} users={users} />}
       {message.jevLabel && <p className="jev-label">{JEV_LABEL}</p>}
       {!message.answered && message.buttons.length > 0 && (
         <div className="actions" data-even={needsEvenWeight(message.buttons) || undefined}>
@@ -38,16 +44,20 @@ function TextReply({ prompt, busy, onAction }: { prompt: ChatMessage; busy: bool
   const code = prompt.expectsText?.type === 'verify-claim';
   return (
     <form className="composer" onSubmit={submit}>
-      <input value={draft} onChange={(event) => setDraft(event.target.value)}
-        aria-label={code ? 'Código' : 'Tu respuesta'} placeholder={code ? 'Escribe el código…' : 'Escribe aquí…'}
-        inputMode={code ? 'numeric' : 'text'} autoComplete="off" maxLength={500} />
-      <button type="submit" disabled={busy || draft.trim() === ''}>Enviar</button>
+      {/* Not for the code: spoken digits fail more, and codes should not be read aloud. */}
+      {prompt.expectsText?.type === 'pause-text' && <VoiceInput onText={(text) => setDraft(text.slice(0, MAX_CHARS))} />}
+      <div className="composer-row">
+        <input value={draft} onChange={(event) => setDraft(event.target.value)}
+          aria-label={code ? 'Código' : 'Tu respuesta'} placeholder={code ? 'Escribe el código…' : 'Escribe aquí…'}
+          inputMode={code ? 'numeric' : 'text'} autoComplete="off" maxLength={MAX_CHARS} />
+        <button type="submit" disabled={busy || draft.trim() === ''}>Enviar</button>
+      </div>
     </form>
   );
 }
 
-export function Chat({ messages, busy, onAction }: {
-  messages: ChatMessage[]; busy: boolean; onAction: Send;
+export function Chat({ messages, users, busy, onAction }: {
+  messages: ChatMessage[]; users: Record<UserId, User>; busy: boolean; onAction: Send;
 }) {
   const log = useRef<HTMLDivElement>(null);
   const lastId = messages.at(-1)?.id;
@@ -56,13 +66,15 @@ export function Chat({ messages, busy, onAction }: {
     if (log.current) log.current.scrollTop = 0;
   }, [lastId]);
   const prompt = openTextPrompt(messages);
+  const current = currentFrom(messages);
   return (
     <>
       <div className="log" ref={log} role="log" tabIndex={0} aria-label="Conversación con Belo">
         {messages.length === 0 ? <p className="log-empty">Sin mensajes todavía.</p> : (
           <ol>
-            {messages.map((message) => (
-              <Message key={message.id} message={message} busy={busy} onAction={onAction} />
+            {messages.map((message, index) => (
+              <Message key={message.id} message={message} current={index >= current} users={users}
+                busy={busy} onAction={onAction} />
             ))}
           </ol>
         )}
