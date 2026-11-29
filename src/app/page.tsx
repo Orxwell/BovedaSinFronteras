@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Chat } from '../ui/Chat.tsx';
 import { hasUnseen } from '../ui/chat-logic.ts';
+import { PaymentGraph } from '../ui/PaymentGraph.tsx';
 import { Phone } from '../ui/Phone.tsx';
 import { PresenterControls } from '../ui/PresenterControls.tsx';
 import { useDemoState } from '../ui/useDemoState.ts';
@@ -43,9 +44,7 @@ export default function Page() {
         <div className="views">
           {phone('andres')}
           <div className="view" data-view="payment" data-active={tab === 'payment' || undefined}>
-            <section className="graph-space" aria-label="Grafo del pago">
-              <p>Aquí irá el grafo del pago</p>
-            </section>
+            <PaymentGraph state={state} />
           </div>
           {phone('rosa')}
         </div>

@@ -4,7 +4,7 @@ import { nextId, pushMessage } from './chat.ts';
 import { copToUsd, formatMoney, usdToCop } from './money.ts';
 import type { Currency, Money } from './money.ts';
 import { convert, getKey, getPayment, getUser, traceUpTo } from './payments.ts';
-import type { ChatMessage, DemoState, Payment, PendingClaim, UserId } from './types.ts';
+import type { ChatMessage, DemoState, Payment, PendingClaim, User, UserId } from './types.ts';
 
 /** Fixed and fictitious: the SMS that carries it is simulated. */
 export const CLAIM_OTP = '4821';
@@ -22,6 +22,12 @@ function getClaim(state: DemoState, claimId: string): PendingClaim {
 }
 
 const claimant = (state: DemoState, claim: PendingClaim) => getUser(state, PHONE_USERS[claim.toKey]);
+
+/** Who a payment is waiting for, or null when it has no claim. */
+export function claimantOf(state: DemoState, paymentId: string): User | null {
+  const claim = state.claims.find((c) => c.paymentId === paymentId);
+  return claim ? claimant(state, claim) : null;
+}
 
 const senderOf = (state: DemoState, claim: PendingClaim) =>
   getUser(state, getPayment(state, claim.paymentId).fromUserId);
