@@ -31,15 +31,15 @@ Cada PR marca **su propia casilla** (`[x]`) en la misma rama, antes del merge. S
 - [x] PR-02 · Estado, despacho y API · P0
 - [x] PR-05 · Pagos, aviso, pausa y retención · P0
 - [x] PR-06 · Pago por reclamar y momentos del guion · P0
-- [ ] PR-10 · Reporte de estafa · P1
-- [ ] PR-11 · Asesor · P2
-- [ ] PR-12 · README y guion · P1
+- [ ] ~~PR-10 · Reporte de estafa · P1~~ Cortado el 2026-11-29 (regla de corte 3): el momento 5 se muestra como compra con aviso suave y el reporte va solo en el pitch. No hay acción rápida "Me estafaron" que ocultar.
+- [ ] ~~PR-11 · Asesor · P2~~ Cortado el 2026-11-29 por decisión del equipo. No hay acción rápida "Quiero ahorrar" que ocultar.
+- [x] PR-12 · README y guion · P1 (#21; el ensayo cronometrado queda en la Meta 1)
 - [ ] **Meta 1 cumplida:** los momentos 1 a 4 corren seguidos en la interfaz en 3 minutos o menos, PR-12 está mergeado, PR-10 está mergeado o cortado, y el video está grabado
 
 ### Meta 2: vigilante
 - [x] PR-03 · Motor de reglas · P0
 - [x] PR-04 · Jev simulado y política de la pausa · P0
-- [ ] **Meta 2 cumplida:** las pruebas pasan, cada momento del guion cae en su nivel y el vigilante no importa nada del framework
+- [x] **Meta 2 cumplida:** las pruebas pasan, cada momento del guion cae en su nivel y el vigilante no importa nada del framework
 
 ### Meta 3: explicación visible
 - [x] PR-09 · Grafo del pago y vista del vigilante · P0
@@ -47,7 +47,7 @@ Cada PR marca **su propia casilla** (`[x]`) en la misma rama, antes del merge. S
 
 ### Meta 4: interfaz para ambos
 - [x] PR-07 · Escenario, teléfonos y chat · P0
-- [ ] PR-08 · Niveles, tarjetas y voz · P0
+- [x] PR-08 · Niveles, tarjetas y voz · P0
 - [ ] **Meta 4 cumplida:** los dos niveles se ven distintos, la voz funciona en Chrome y siempre se puede escribir
 
 ## 3. Calendario
@@ -246,7 +246,7 @@ El detalle de pantallas y firmas está en el plan.
 - [ ] Voz probada en el laptop de la demo (viernes o sábado temprano) y en un teléfono o tablet
 - [ ] Demo desplegada en Render y probada en computador, tablet y teléfono (responsable por asignar). Desplegada el 2026-11-29 en https://boveda-sin-fronteras.onrender.com y probada en computador y en vistas de teléfono simuladas; falta tablet y teléfono reales.
 - [ ] Verificar la regulación colombiana citada en el spec §4 antes del pitch
-- [ ] Pitch: problema, solución, para quién, vencimiento del reclamo, riesgo de phishing y Jev en vivo como siguiente paso
+- [x] Pitch: problema, solución, para quién, vencimiento del reclamo, riesgo de phishing y Jev en vivo como siguiente paso (texto local del equipo, fuera del repo)
 - [ ] Video de respaldo grabado (queda fuera del repo) y subido donde pida el hackathon
 - [ ] Confirmar que el repo sigue público
 - [ ] Registrar el belotag en Equipos, si hay cuenta Belo
