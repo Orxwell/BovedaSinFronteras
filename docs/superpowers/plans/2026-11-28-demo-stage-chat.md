@@ -1,6 +1,6 @@
 # Escenario, teléfonos y chat (PR-07): plan de implementación
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** que los momentos 1 a 4 de la demo se recorran de punta a punta en la interfaz.
 
@@ -40,9 +40,9 @@
 - `createSyncGate(): { startPoll(): () => boolean; startAction(): (() => void) | null; busy(): boolean }`
 - `newActionId(): string` (usa `crypto.getRandomValues`, que existe sin HTTPS)
 
-- [ ] Escribir las pruebas, correr `pnpm test` y verlas fallar.
-- [ ] Implementar y verlas pasar.
-- [ ] Commit `feat(ui): add chat and sync logic for the demo stage`.
+- [x] Escribir las pruebas, correr `pnpm test` y verlas fallar.
+- [x] Implementar y verlas pasar.
+- [x] Commit `feat(ui): add chat and sync logic for the demo stage`.
 
 ### Task 2: Escenario y componentes
 
@@ -52,12 +52,12 @@
 - `useDemoState(): { state: DemoState | null; send(body: ActionBody, messageId?: string): Promise<boolean>; busy: boolean; offline: boolean }`
 - `<Phone user: User; children />` · `<Chat user: User; messages: ChatMessage[]; busy: boolean; onAction />` · `<PresenterControls busy: boolean; onAction />`
 
-- [ ] Implementar los componentes según el diseño. Las dos respuestas de la pausa tienen el mismo peso visual.
-- [ ] `pnpm verify` en verde.
-- [ ] Revisión en navegador según la sección Verificación del diseño, a 1280 px y 390 px.
-- [ ] Commit `feat(ui): add demo stage with phones and chat`.
+- [x] Implementar los componentes según el diseño. Las dos respuestas de la pausa tienen el mismo peso visual.
+- [x] `pnpm verify` en verde.
+- [x] Revisión en navegador según la sección Verificación del diseño, a 1280 px y 390 px.
+- [x] Commit `feat(ui): add demo stage with phones and chat`.
 
 ### Task 3: Cierre
 
-- [ ] Marcar la casilla de PR-07 solo si se verificaron sus criterios; actualizar `feature-list.json` (F007) y `PROGRESS.md`.
+- [x] Marcar la casilla de PR-07 solo si se verificaron sus criterios; actualizar `feature-list.json` (F007) y `PROGRESS.md`.
 - [ ] Commit y pedir aprobación para el push.

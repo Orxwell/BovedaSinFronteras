@@ -1,6 +1,6 @@
 # PR-07: escenario, teléfonos y chat
 
-Fecha: 2026-11-28 · Estado: pendiente de aprobación · Complementa el [diseño de la demo](2026-11-27-plata-sin-fronteras-demo-design.md) y la [Tarea 7 del plan](../plans/2026-11-27-plata-sin-fronteras-demo.md#tarea-7-escenario-teléfonos-y-chat-i2-desde-que-esté-la-tarea-2). Si contradice la Tarea 7, manda este documento.
+Fecha: 2026-11-28 · Estado: aprobado por el usuario el 2026-11-28 · Complementa el [diseño de la demo](2026-11-27-plata-sin-fronteras-demo-design.md) y la [Tarea 7 del plan](../plans/2026-11-27-plata-sin-fronteras-demo.md#tarea-7-escenario-teléfonos-y-chat-i2-desde-que-esté-la-tarea-2). Si contradice la Tarea 7, manda este documento.
 
 ## Intención
 
