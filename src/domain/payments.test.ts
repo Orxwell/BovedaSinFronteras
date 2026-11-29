@@ -318,6 +318,34 @@ test('after a hold, the same sender and key start held, even after cancelling', 
   );
 });
 
+test('confirming a waiting payment holds it when the same key was held meanwhile', () => {
+  const state = registeredRosa();
+  const waiting = send(state, cop(150_000, '@seguridad.belo'));
+  waiting.status = 'awaiting-confirm'; // as left by a "No" to the pause question
+  const other = send(state, cop(880_000));
+  answerPause(state, other.id, 'yes');
+  assert.equal(other.status, 'held');
+  const before = money(state);
+  const messages = state.chats.andres.length;
+  confirmPayment(state, waiting.id);
+  assert.equal(waiting.status, 'held');
+  assert.equal(waiting.heldAt, NIGHT);
+  assert.deepEqual(steps(waiting), STOPPED);
+  assert.deepEqual(money(state), before);
+  assert.match(last(state, 'rosa').text, /ya retuvimos/i);
+  assert.equal(state.chats.andres.length, messages + 1);
+});
+
+test('a hold on another key or sender does not hold a waiting payment', () => {
+  const state = registeredRosa();
+  const waiting = send(state, notice());
+  const elsewhere = send(state, cop(880_000));
+  answerPause(state, elsewhere.id, 'yes');
+  Object.assign(state.payments[0], { toKey: waiting.toKey, heldAt: NIGHT }); // Andrés, same key
+  confirmPayment(state, waiting.id);
+  assert.equal(waiting.status, 'completed');
+});
+
 test('a key confirmed by compliance holds the first payment', () => {
   const state = registeredRosa();
   state.keys['@seguridad.belo'].reportStatus = 'confirmed';

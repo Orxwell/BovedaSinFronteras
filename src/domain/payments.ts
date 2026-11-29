@@ -49,6 +49,11 @@ function getPayment(state: DemoState, paymentId: string): Payment {
   return payment;
 }
 
+// After a hold, the same sender and key stay held until the demo is reset (ADR-001).
+const heldBefore = (state: DemoState, fromUserId: UserId, toKey: string): boolean =>
+  state.payments.some((p) => p.fromUserId === fromUserId && p.toKey === toKey && p.heldAt !== null);
+const HELD_AGAIN = 'Ya retuvimos un pago a esta cuenta, así que este también queda retenido.';
+
 const trustedContact = (state: DemoState, user: User): User | null =>
   user.trustedContactId === null ? null : getUser(state, user.trustedContactId);
 
@@ -197,10 +202,6 @@ export function sendPayment(state: DemoState, intent: PaymentIntent): Payment | 
   if (!key) return rejected('No encontramos esa llave.');
   if (amount.minor > sender.balances[amount.currency]) return rejected('No tienes saldo suficiente.');
 
-  // After a hold, the same sender and key start held until the demo is reset (ADR-001).
-  const heldBefore = state.payments.some(
-    (p) => p.fromUserId === fromUserId && p.toKey === toKey && p.heldAt !== null,
-  );
   const watchdog = evaluate(intent, buildWatchdogContext(state, intent));
   const payment: Payment = {
     id: nextId(state, 'pay'), fromUserId, toKey, amount: { ...amount }, credited: null,
@@ -208,8 +209,8 @@ export function sendPayment(state: DemoState, intent: PaymentIntent): Payment | 
   };
   state.payments.push(payment);
 
-  if (heldBefore) {
-    hold(state, payment, { lead: 'Ya retuvimos un pago a esta cuenta, así que este también queda retenido.' });
+  if (heldBefore(state, fromUserId, toKey)) {
+    hold(state, payment, { lead: HELD_AGAIN });
   } else if (watchdog.level === 'hold') {
     hold(state, payment);
   } else if (watchdog.level === 'pause') {
@@ -226,7 +227,10 @@ export function sendPayment(state: DemoState, intent: PaymentIntent): Payment | 
 /** Only a payment waiting for confirmation can run: a pause must be answered first. */
 export function confirmPayment(state: DemoState, paymentId: string): void {
   const payment = getPayment(state, paymentId);
-  if (payment.status === 'awaiting-confirm') execute(state, payment);
+  if (payment.status !== 'awaiting-confirm') return;
+  // Another payment to this key may have been held while this one waited.
+  if (heldBefore(state, payment.fromUserId, payment.toKey)) hold(state, payment, { lead: HELD_AGAIN });
+  else execute(state, payment);
 }
 
 export function cancelPayment(state: DemoState, paymentId: string): void {
