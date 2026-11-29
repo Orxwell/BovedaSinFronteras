@@ -71,6 +71,7 @@ button:disabled { cursor: default; opacity: 0.55; }
 :focus-visible { outline: 3px solid var(--amber-line); outline-offset: 2px; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes appear { from { opacity: 0; } }
 
 /* ---------- stage ---------- */
 .stage {
@@ -148,7 +149,8 @@ button:disabled { cursor: default; opacity: 0.55; }
 .log ol { display: flex; flex-direction: column; gap: 8px; list-style: none; }
 .log-empty { align-self: center; margin: auto; color: var(--muted); }
 
-.message { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; animation: rise 350ms ease both; }
+/* Messages only fade in: a slide would push the newest one under the edge of the log for a moment. */
+.message { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; animation: appear 350ms ease both; }
 .bubble {
   max-width: 92%;
   padding: 9px 12px;
@@ -179,7 +181,7 @@ button:disabled { cursor: default; opacity: 0.55; }
 .voice [role='status']:empty { position: absolute; }
 
 /* ---------- cards ---------- */
-.card { align-self: stretch; padding: 10px 16px; background: var(--raised); border-radius: 18px; animation: rise 350ms ease both; }
+.card { align-self: stretch; padding: 10px 16px; background: var(--raised); border-radius: 18px; }
 .card-note { color: var(--muted); font-size: 0.8rem; }
 .card-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
 .card-row dd { display: flex; flex-direction: column; align-items: flex-end; }
