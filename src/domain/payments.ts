@@ -1,6 +1,7 @@
 // Moves fictitious money. Rules and the pause policy decide when to stop a payment; only
 // `execute` changes balances, and only for an allowed or a confirmed payment (ADR-001).
 import { nextId, pushMessage } from './chat.ts';
+import { createClaim } from './claims.ts';
 import { REASON_COPY } from './copy.ts';
 import { judgePauseAnswer } from './jev.ts';
 import { copToUsd, formatMoney, isValidMinor, usdToCop } from './money.ts';
@@ -23,13 +24,13 @@ export const PAYMENT_STEPS: readonly { id: PaymentStepId; ms: number }[] = [
 ];
 
 /** Every step before `last` is done; `last` has the given status. */
-function traceUpTo(last: PaymentStepId, status: TraceStep['status']): TraceStep[] {
+export function traceUpTo(last: PaymentStepId, status: TraceStep['status']): TraceStep[] {
   const end = PAYMENT_STEPS.findIndex((s) => s.id === last);
   return PAYMENT_STEPS.slice(0, end + 1)
     .map(({ id, ms }) => ({ step: id, ms, status: id === last ? status : 'done' }));
 }
 
-function getUser(state: DemoState, userId: UserId): User {
+export function getUser(state: DemoState, userId: UserId): User {
   if (!Object.hasOwn(state.users, userId)) throw new Error(`unknown user: ${userId}`);
   return state.users[userId];
 }
@@ -37,13 +38,13 @@ function getUser(state: DemoState, userId: UserId): User {
 const findKey = (state: DemoState, key: string): Key | undefined =>
   Object.hasOwn(state.keys, key) ? state.keys[key] : undefined;
 
-function getKey(state: DemoState, name: string): Key {
+export function getKey(state: DemoState, name: string): Key {
   const key = findKey(state, name);
   if (!key) throw new Error(`unknown key: ${name}`);
   return key;
 }
 
-function getPayment(state: DemoState, paymentId: string): Payment {
+export function getPayment(state: DemoState, paymentId: string): Payment {
   const payment = state.payments.find((p) => p.id === paymentId);
   if (!payment) throw new Error(`unknown payment: ${paymentId}`);
   return payment;
@@ -53,6 +54,11 @@ function getPayment(state: DemoState, paymentId: string): Payment {
 const heldBefore = (state: DemoState, fromUserId: UserId, toKey: string): boolean =>
   state.payments.some((p) => p.fromUserId === fromUserId && p.toKey === toKey && p.heldAt !== null);
 const HELD_AGAIN = 'Ya retuvimos un pago a esta cuenta, así que este también queda retenido.';
+
+// An unanswered pause stops anything else from this sender to the same key.
+const hasOpenPause = (state: DemoState, fromUserId: UserId, toKey: string): boolean =>
+  state.payments.some((p) => p.fromUserId === fromUserId && p.toKey === toKey && p.status === 'paused');
+const ANSWER_FIRST = 'Primero responde la pregunta sobre tu pago anterior a esta cuenta.';
 
 const trustedContact = (state: DemoState, user: User): User | null =>
   user.trustedContactId === null ? null : getUser(state, user.trustedContactId);
@@ -101,7 +107,7 @@ export function buildWatchdogContext(state: DemoState, intent: PaymentIntent): W
   };
 }
 
-function convert(amount: Money, to: Currency): Money {
+export function convert(amount: Money, to: Currency): Money {
   if (amount.currency === to) return { ...amount };
   return to === 'COP' ? usdToCop(amount) : copToUsd(amount);
 }
@@ -116,8 +122,14 @@ function execute(state: DemoState, payment: Payment): void {
     pushMessage(state, sender.id, { text: 'Ya no tienes saldo suficiente. Cancelamos el pago.' });
     return;
   }
-  // Claimable payments arrive with PR-06. Until then no money leaves for a key without owner.
-  if (key.ownerId === null) throw new Error('not implemented: claim');
+  // A phone without an account: the money leaves the sender and waits to be claimed.
+  if (key.ownerId === null) {
+    sender.balances[currency] -= minor;
+    payment.status = 'pending-claim';
+    payment.trace = traceUpTo('credit', 'waiting');
+    createClaim(state, payment);
+    return;
+  }
   const recipient = getUser(state, key.ownerId);
   const credited = convert(payment.amount, recipient.homeCurrency);
   sender.balances[currency] -= minor;
@@ -207,6 +219,8 @@ export function sendPayment(state: DemoState, intent: PaymentIntent): Payment | 
   if (!key) return rejected('No encontramos esa llave.');
   if (amount.minor > sender.balances[amount.currency]) return rejected('No tienes saldo suficiente.');
   const owner = key.ownerId === null ? null : getUser(state, key.ownerId);
+  // After a hold the new payment is born held instead, which also moves nothing.
+  if (!heldBefore(state, fromUserId, toKey) && hasOpenPause(state, fromUserId, toKey)) return rejected(ANSWER_FIRST);
   // Rounding down must never take money that arrives as nothing.
   if (owner && convert(amount, owner.homeCurrency).minor === 0) return rejected('El monto es demasiado pequeño.');
 
@@ -238,8 +252,11 @@ export function confirmPayment(state: DemoState, paymentId: string): void {
   const payment = getPayment(state, paymentId);
   if (payment.status !== 'awaiting-confirm') return;
   // Another payment to this key may have been held while this one waited.
-  if (heldBefore(state, payment.fromUserId, payment.toKey)) hold(state, payment, { lead: HELD_AGAIN });
-  else execute(state, payment);
+  const { fromUserId, toKey } = payment;
+  if (heldBefore(state, fromUserId, toKey)) hold(state, payment, { lead: HELD_AGAIN });
+  else if (hasOpenPause(state, fromUserId, toKey)) {
+    awaitConfirmation(state, payment, `No enviamos todavía. ${ANSWER_FIRST}`, 'Confirmar');
+  } else execute(state, payment);
 }
 
 export function cancelPayment(state: DemoState, paymentId: string): void {

@@ -363,6 +363,36 @@ test('a hold without a trusted contact offers a simulated call to Belo', () => {
   assert.throws(() => dispatch(state, { id: 'x', type: 'call-belo', userId: '__proto__' }), /unknown user/);
 });
 
+test('an open pause stops another send to the same key', () => {
+  const { state, payment } = paused();
+  const before = { money: money(state), payments: state.payments.length };
+  assert.equal(sendPayment(state, cop(1_000)), null);
+  assert.deepEqual({ money: money(state), payments: state.payments.length }, before);
+  assert.match(last(state, 'rosa').text, /^No enviamos nada\. Primero responde/);
+  // Another key and another sender are not affected.
+  assert.ok(sendPayment(state, notice()));
+  assert.ok(sendPayment(state, { fromUserId: 'andres', toKey: '@seguridad.belo', amount: { currency: 'USD', minor: 1_000 } }));
+  cancelPayment(state, payment.id);
+  assert.ok(sendPayment(state, cop(1_000)));
+});
+
+test('a waiting payment cannot run while another to the same key is paused', () => {
+  const state = registeredRosa();
+  const waiting = send(state, cop(150_000));
+  waiting.status = 'awaiting-confirm'; // as left by a "No" to the pause question
+  const open = send(state, cop(880_000));
+  assert.equal(open.status, 'paused');
+  const before = money(state);
+  confirmPayment(state, waiting.id);
+  assert.equal(waiting.status, 'awaiting-confirm');
+  assert.deepEqual(money(state), before);
+  assert.match(last(state, 'rosa').text, /Primero responde/);
+  assert.deepEqual(labels(last(state, 'rosa')), ['Confirmar', 'Cancelar']);
+  cancelPayment(state, open.id);
+  confirmPayment(state, waiting.id);
+  assert.equal(waiting.status, 'completed');
+});
+
 test('a key confirmed by compliance holds the first payment', () => {
   const state = registeredRosa();
   state.keys['@seguridad.belo'].reportStatus = 'confirmed';
@@ -401,15 +431,6 @@ test('unknown users and payments throw', () => {
   }
   assert.throws(() => answerPause(state, 'pay-999', 'yes'), /unknown payment/);
   assert.throws(() => answerPauseText(state, 'pay-999', 'hola'), /unknown payment/);
-});
-
-test('paying a key without an owner waits for claimable payments', () => {
-  const state = seedState();
-  const action = {
-    id: 'seed-button', type: 'send', fromUserId: 'andres', toKey: 'tel:rosa.demo',
-    amount: { currency: 'USD', minor: 20_000 },
-  } as const;
-  assert.throws(() => dispatch(state, action), /not implemented: claim/);
 });
 
 test('calling the contact tells both sides', () => {
