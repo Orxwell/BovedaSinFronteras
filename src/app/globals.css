@@ -182,8 +182,8 @@ button[data-guide] { outline: 2px solid var(--ink); outline-offset: 2px; }
 }
 .message[data-from='user'] { align-items: flex-end; }
 .message[data-from='user'] .bubble { background: var(--user-bubble); border-radius: 18px 18px 6px 18px; }
-/* Outside notifications (WhatsApp, SMS) are not Belo talking. */
-.message[data-from='external'] .bubble { max-width: 100%; align-self: stretch; border-radius: 12px; border-left: 4px solid var(--muted); }
+/* Outside notices (WhatsApp, SMS): a full outline on a sunken tint, so they read apart from Belo's bubbles. */
+.message[data-from='external'] .bubble { max-width: 100%; align-self: stretch; background: var(--sunken); border: 1px solid var(--line); border-radius: 12px; }
 .jev-label { max-width: 92%; color: var(--muted); font-size: 0.75rem; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
