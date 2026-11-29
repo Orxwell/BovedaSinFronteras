@@ -403,15 +403,6 @@ test('unknown users and payments throw', () => {
   assert.throws(() => answerPauseText(state, 'pay-999', 'hola'), /unknown payment/);
 });
 
-test('paying a key without an owner waits for claimable payments', () => {
-  const state = seedState();
-  const action = {
-    id: 'seed-button', type: 'send', fromUserId: 'andres', toKey: 'tel:rosa.demo',
-    amount: { currency: 'USD', minor: 20_000 },
-  } as const;
-  assert.throws(() => dispatch(state, action), /not implemented: claim/);
-});
-
 test('calling the contact tells both sides', () => {
   const state = registeredRosa();
   callContact(state, 'rosa');

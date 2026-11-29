@@ -1,0 +1,241 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { dispatch } from './actions.ts';
+import { CLAIM_OTP } from './claims.ts';
+import { seedState } from './seed.ts';
+import type { ActionBody, ChatMessage, DemoState, UserId } from './types.ts';
+
+let clicks = 0;
+const act = (state: DemoState, body: ActionBody, messageId?: string): DemoState =>
+  dispatch(state, { ...body, id: `click-${++clicks}`, messageId });
+
+const last = (state: DemoState, userId: UserId): ChatMessage => {
+  const message = state.chats[userId].at(-1);
+  assert.ok(message);
+  return message;
+};
+const labels = (message: ChatMessage) => message.buttons.map((b) => b.label);
+const toMother = (state: DemoState) => state.payments.filter((p) => p.toKey === 'tel:rosa.demo');
+
+/** Taps the button with this label, as the interface would. */
+function tap(state: DemoState, userId: UserId, label: string): DemoState {
+  for (const message of state.chats[userId].toReversed()) {
+    const button = message.buttons.find((b) => b.label === label);
+    if (button && !message.answered) return act(state, button.action, message.id);
+  }
+  return assert.fail(`no open button: ${label}`);
+}
+
+const sent = () => act(seedState(), { type: 'beat', beat: 'b1-first-send' });
+const claimId = (state: DemoState) => state.claims[0].id;
+const opened = () => {
+  const state = sent();
+  return act(state, { type: 'open-claim', claimId: claimId(state) });
+};
+const withCode = () => act(opened(), { type: 'set-level', userId: 'rosa', level: 'simple' });
+const verify = (state: DemoState, otp = CLAIM_OTP) =>
+  act(state, { type: 'verify-claim', claimId: claimId(state), otp });
+
+test('a send to a phone without an account waits to be claimed', () => {
+  const state = sent();
+  const [payment] = toMother(state);
+  assert.equal(payment.status, 'pending-claim');
+  assert.equal(payment.credited, null);
+  assert.equal(payment.trace.filter((t) => t.status === 'done').reduce((sum, t) => sum + t.ms, 0), 540);
+  assert.deepEqual(payment.trace.at(-1), { step: 'credit', ms: 200, status: 'waiting' });
+  assert.equal(state.users.andres.balances.USD, 104_000);
+  assert.equal(state.claims.length, 1);
+  assert.deepEqual(state.claims[0], {
+    id: claimId(state), paymentId: payment.id, toKey: 'tel:rosa.demo',
+    amount: { currency: 'USD', minor: 20_000 }, otp: '4821', claimed: false, stage: 'link-sent',
+  });
+  assert.equal(last(state, 'andres').text, 'Le avisamos a Mamá. La plata la espera hasta que la reclame.');
+  const link = last(state, 'rosa');
+  assert.equal(link.from, 'external');
+  assert.equal(link.text, 'WhatsApp · Andrés te envió plata con Belo. Recíbela aquí:');
+  assert.deepEqual(link.card, { kind: 'whatsapp-link', claimId: claimId(state) });
+  assert.deepEqual(labels(link), ['Abrir link']);
+});
+
+test('a claim cannot be cancelled once the money left', () => {
+  const state = sent();
+  act(state, { type: 'cancel-payment', paymentId: toMother(state)[0].id });
+  assert.equal(toMother(state)[0].status, 'pending-claim');
+});
+
+test('a button from before a reset cannot open a newer claim', () => {
+  const old = claimId(sent());
+  const state = sent();
+  assert.notEqual(claimId(state), old);
+  assert.throws(() => act(state, { type: 'open-claim', claimId: old }), /unknown claim/);
+});
+
+test('opening the link asks the level question once', () => {
+  const state = opened();
+  assert.equal(state.chats.rosa.at(-2)?.text, '¡Hola, Rosa! Andrés te mandó plata con Belo.');
+  const question = last(state, 'rosa');
+  assert.equal(question.text, '¿Has usado antes una app de banco?');
+  assert.deepEqual(question.buttons, [
+    { label: 'Sí', action: { type: 'set-level', userId: 'rosa', level: 'compact' } },
+    { label: 'No', action: { type: 'set-level', userId: 'rosa', level: 'simple' } },
+  ]);
+  const messages = state.chats.rosa.length;
+  act(state, { type: 'open-claim', claimId: claimId(state) });
+  assert.equal(state.chats.rosa.length, messages);
+});
+
+test('choosing the level sends the one-time code once', () => {
+  const state = withCode();
+  assert.equal(state.chats.rosa.at(-2)?.text, 'Para recibirla, confirma que este celular es tuyo. Te mandamos un código.');
+  const sms = last(state, 'rosa');
+  assert.equal(sms.from, 'external');
+  assert.equal(sms.text, 'Belo: tu código es 4821. No lo compartas con nadie.');
+  assert.deepEqual(sms.card, { kind: 'sms-code', code: '4821' });
+  assert.deepEqual(labels(sms), ['Usar el código 4821']);
+  assert.deepEqual(sms.expectsText, { type: 'verify-claim', claimId: claimId(state) });
+  const messages = state.chats.rosa.length;
+  act(state, { type: 'set-level', userId: 'rosa', level: 'compact' });
+  assert.equal(state.chats.rosa.length, messages);
+});
+
+test('the code is not accepted before it was sent', () => {
+  const state = verify(opened());
+  assert.equal(state.claims[0].claimed, false);
+  assert.equal(state.users.rosa.balances.COP, 0);
+});
+
+test('a wrong code credits nothing and can be retried', () => {
+  let state = withCode();
+  const sms = last(state, 'rosa');
+  state = act(state, { type: 'verify-claim', claimId: claimId(state), otp: '0000' }, sms.id);
+  assert.equal(state.users.rosa.registered, false);
+  assert.equal(state.users.rosa.balances.COP, 0);
+  assert.equal(state.claims[0].claimed, false);
+  assert.equal(toMother(state)[0].status, 'pending-claim');
+  const retry = last(state, 'rosa');
+  assert.equal(retry.text, 'Ese código no coincide. Revisa el SMS.');
+  assert.deepEqual(retry.expectsText, { type: 'verify-claim', claimId: claimId(state) });
+  state = tap(state, 'rosa', 'Usar el código 4821');
+  assert.equal(state.users.rosa.balances.COP, 800_000);
+});
+
+test('the right code registers, credits and asks where to keep the money', () => {
+  const state = verify(withCode());
+  const [payment] = toMother(state);
+  assert.equal(state.users.rosa.registered, true);
+  assert.equal(state.keys['tel:rosa.demo'].ownerId, 'rosa');
+  assert.equal(state.keys['tel:rosa.demo'].registeredAt, state.now);
+  assert.equal(state.users.rosa.balances.COP, 800_000);
+  assert.equal(payment.status, 'completed');
+  assert.deepEqual(payment.credited, { currency: 'COP', minor: 800_000 });
+  assert.equal(payment.trace.reduce((sum, t) => sum + t.ms, 0), 740);
+  assert.ok(payment.trace.every((t) => t.status === 'done'));
+  const welcome = last(state, 'rosa');
+  assert.equal(welcome.text, '¡Listo! Recibiste $800.000 de Andrés. ¿Dónde los quieres guardar?');
+  assert.deepEqual(welcome.card, { kind: 'jars', userId: 'rosa' });
+  assert.deepEqual(labels(welcome), ['En pesos', 'En dólares']);
+  assert.equal(last(state, 'andres').text, 'Rosa recibió tu plata.');
+  assert.deepEqual(labels(last(state, 'andres')), ['Enviar US$20']);
+});
+
+test('claiming twice credits once', () => {
+  const state = verify(verify(withCode()));
+  assert.equal(state.users.rosa.balances.COP, 800_000);
+  act(state, { type: 'open-claim', claimId: claimId(state) });
+  assert.equal(state.claims[0].claimed, true);
+  assert.equal(state.users.rosa.balances.COP, 800_000);
+});
+
+test('keeping dollars converts the pesos and keeps any remainder', () => {
+  const state = verify(withCode());
+  state.users.rosa.balances.COP = 800_039;
+  act(state, { type: 'keep-in', userId: 'rosa', currency: 'USD' });
+  assert.deepEqual(state.users.rosa.balances, { USD: 20_000, COP: 39 });
+  assert.deepEqual(last(state, 'rosa').card, { kind: 'jars', userId: 'rosa' });
+  assert.match(last(state, 'rosa').text, /dólar digital/);
+  act(state, { type: 'keep-in', userId: 'rosa', currency: 'USD' });
+  assert.deepEqual(state.users.rosa.balances, { USD: 20_000, COP: 39 });
+});
+
+test('keeping pesos only confirms', () => {
+  const state = verify(withCode());
+  act(state, { type: 'keep-in', userId: 'rosa', currency: 'COP' });
+  assert.deepEqual(state.users.rosa.balances, { USD: 0, COP: 800_000 });
+  assert.match(last(state, 'rosa').text, /dólar digital/);
+});
+
+test('the jars can be shown, and unknown users or claims throw', () => {
+  const state = act(seedState(), { type: 'show-jars', userId: 'andres' });
+  assert.deepEqual(last(state, 'andres').card, { kind: 'jars', userId: 'andres' });
+  for (const userId of ['nobody', '__proto__']) {
+    assert.throws(() => act(state, { type: 'show-jars', userId }), /unknown user/);
+    assert.throws(() => act(state, { type: 'keep-in', userId, currency: 'USD' }), /unknown user/);
+  }
+  assert.throws(() => act(state, { type: 'verify-claim', claimId: '__proto__', otp: '4821' }), /unknown claim/);
+});
+
+test('the full story reaches the pause at beat 4, then beat 5 gets a notice', () => {
+  let state = act(seedState(), { type: 'reset' });
+  state = act(state, { type: 'beat', beat: 'b1-first-send' });
+  state = tap(state, 'rosa', 'Abrir link');
+  state = tap(state, 'rosa', 'No');
+  state = tap(state, 'rosa', 'Usar el código 4821');
+  state = tap(state, 'rosa', 'En pesos');
+  state = act(state, { type: 'beat', beat: 'b3-second-send' });
+  assert.equal(toMother(state).at(-1)?.status, 'completed');
+  assert.equal(state.users.rosa.balances.COP, 880_000);
+  state = act(state, { type: 'beat', beat: 'b4-scam-attempt' });
+  const scam = state.payments.at(-1);
+  assert.equal(state.now, Date.parse('2026-11-29T03:40:00Z'));
+  assert.equal(scam?.status, 'paused');
+  assert.equal(scam?.watchdog.score, 70);
+  assert.deepEqual(scam?.watchdog.reasons.map((r) => r.id).toSorted(), ['R1', 'R2', 'R3', 'R4', 'R7']);
+  state = act(state, { type: 'beat', beat: 'b5-fake-purchase' });
+  assert.equal(state.payments.at(-1)?.toKey, '@ofertas.tienda');
+  assert.equal(state.payments.at(-1)?.status, 'awaiting-confirm');
+  assert.equal(state.users.rosa.balances.COP, 880_000);
+});
+
+test('each beat runs once and keeps the clock when it does nothing', () => {
+  let state = verify(withCode());
+  for (const beat of ['b3-second-send', 'b4-scam-attempt', 'b5-fake-purchase'] as const) {
+    state = act(state, { type: 'beat', beat });
+  }
+  const before = { payments: state.payments.length, now: state.now, balances: structuredClone(state.users) };
+  for (const beat of ['b1-first-send', 'b3-second-send', 'b4-scam-attempt', 'b5-fake-purchase'] as const) {
+    state = act(state, { type: 'beat', beat });
+  }
+  assert.deepEqual({ payments: state.payments.length, now: state.now, balances: state.users }, before);
+});
+
+test('a beat after the same chat button does not send twice', () => {
+  let state = tap(seedState(), 'andres', 'Enviar US$200');
+  state = act(state, { type: 'beat', beat: 'b1-first-send' });
+  assert.equal(toMother(state).length, 1);
+  assert.equal(state.claims.length, 1);
+  state = verify(act(act(state, { type: 'open-claim', claimId: claimId(state) }),
+    { type: 'set-level', userId: 'rosa', level: 'simple' }));
+  state = tap(state, 'andres', 'Enviar US$20');
+  state = act(state, { type: 'beat', beat: 'b3-second-send' });
+  assert.equal(toMother(state).length, 2);
+});
+
+test('a chat button after its beat does not send twice', () => {
+  let state = sent();
+  const [seedMessage] = state.chats.andres;
+  assert.equal(seedMessage.answered, true);
+  state = act(state, seedMessage.buttons[0].action, seedMessage.id);
+  assert.equal(toMother(state).length, 1);
+  state = verify(act(act(state, { type: 'open-claim', claimId: claimId(state) }),
+    { type: 'set-level', userId: 'rosa', level: 'simple' }));
+  const again = last(state, 'andres');
+  state = act(state, { type: 'beat', beat: 'b3-second-send' });
+  state = act(state, again.buttons[0].action, again.id);
+  assert.equal(toMother(state).length, 2);
+});
+
+test('a rejected beat changes no money', () => {
+  const state = act(seedState(), { type: 'beat', beat: 'b4-scam-attempt' });
+  assert.equal(state.payments.length, seedState().payments.length);
+  assert.match(last(state, 'rosa').text, /^No enviamos nada\./);
+});

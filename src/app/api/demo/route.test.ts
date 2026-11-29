@@ -49,7 +49,7 @@ test('POST answers 400 to invalid actions and bodies', async () => {
 test('POST leaves the state untouched when dispatch throws', async () => {
   const messageId = seedState().chats.andres[0].id;
   for (const body of [
-    { id: 'p', type: 'show-jars', userId: 'andres', messageId },
+    { id: 'p', type: 'verify-claim', claimId: 'missing', otp: '4821', messageId },
     { ...level, userId: 'nobody', messageId },
   ]) {
     assert.equal((await post(body)).status, 400);

@@ -107,8 +107,8 @@ test('set-level rejects users that do not exist', () => {
 
 test('actions without an implementation yet throw', () => {
   assert.throws(
-    () => dispatch(seedState(), { id: 'p', type: 'show-jars', userId: 'andres' }),
-    /not implemented: show-jars/,
+    () => dispatch(seedState(), { id: 'p', type: 'report-start', userId: 'andres' }),
+    /not implemented: report-start/,
   );
 });
 

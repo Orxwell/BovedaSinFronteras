@@ -67,8 +67,11 @@ export type Payment = {
   /** Set when the payment is held and never cleared, so cancelling does not lift the hold. */
   heldAt: number | null;
 };
+/** How far the receiver got: it keeps opening the link and sending the code from repeating. */
+export type ClaimStage = 'link-sent' | 'asked-level' | 'code-sent';
 export type PendingClaim = {
   id: string; paymentId: string; toKey: string; amount: Money; otp: string; claimed: boolean;
+  stage: ClaimStage;
 };
 export type ScamCase = {
   id: string; userId: UserId; paymentId: string | null; amount: Money | null; toKey: string | null;
