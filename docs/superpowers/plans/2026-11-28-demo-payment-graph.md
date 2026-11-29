@@ -29,15 +29,15 @@
 
 **Produces:** `claimantOf(state, paymentId): User | null` · `graphPayment(payments): Payment | null` · `ranSteps(trace): TraceStep[]` · `elapsedMs(steps): number` · `watchdogOpen(payment): boolean` · `decisionLine(state, payment): string | null` · `formatAnswer(question, answer): string`
 
-- [ ] Pruebas primero con `dispatch` real, verlas fallar, implementar y verlas pasar.
+- [x] Pruebas primero con `dispatch` real, verlas fallar, implementar y verlas pasar.
 
 ### Task 2: Componentes
 
 **Files:** Create `src/ui/PaymentGraph.tsx`, `src/ui/WatchdogView.tsx`, `src/app/graph.css`. Modify `page.tsx`, `layout.tsx`, `globals.css`.
 
-- [ ] Implementar según el diseño.
-- [ ] `pnpm verify` y recorrido en navegador ampliado.
+- [x] Implementar según el diseño.
+- [x] `pnpm verify` y recorrido en navegador ampliado.
 
 ### Task 3: Cierre
 
-- [ ] `feature-list.json`, casilla de la hoja de ruta si F009 pasa, `PROGRESS.md`; commit.
+- [x] `feature-list.json`, casilla de la hoja de ruta si F009 pasa, `PROGRESS.md`; commit.

@@ -42,7 +42,7 @@ Cada PR marca **su propia casilla** (`[x]`) en la misma rama, antes del merge. S
 - [ ] **Meta 2 cumplida:** las pruebas pasan, cada momento del guion cae en su nivel y el vigilante no importa nada del framework
 
 ### Meta 3: explicación visible
-- [ ] PR-09 · Grafo del pago y vista del vigilante · P0
+- [x] PR-09 · Grafo del pago y vista del vigilante · P0
 - [ ] **Meta 3 cumplida:** el momento 3 muestra 740 ms y el momento 4 abre la vista con las reglas y la decisión
 
 ### Meta 4: interfaz para ambos
