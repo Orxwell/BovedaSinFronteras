@@ -46,7 +46,7 @@ Cada PR marca **su propia casilla** (`[x]`) en la misma rama, antes del merge. S
 - [ ] **Meta 3 cumplida:** el momento 3 muestra 740 ms y el momento 4 abre la vista con las reglas y la decisión
 
 ### Meta 4: interfaz para ambos
-- [ ] PR-07 · Escenario, teléfonos y chat · P0
+- [x] PR-07 · Escenario, teléfonos y chat · P0
 - [ ] PR-08 · Niveles, tarjetas y voz · P0
 - [ ] **Meta 4 cumplida:** los dos niveles se ven distintos, la voz funciona en Chrome y siempre se puede escribir
 
