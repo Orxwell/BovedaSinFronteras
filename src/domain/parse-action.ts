@@ -61,6 +61,7 @@ const parsers: { [T in ActionType]: (raw: Raw) => Extract<ActionBody, { type: T 
   'pause-answer': (r) => all({ type: 'pause-answer', paymentId: id(r.paymentId), answer: oneOf(ANSWERS, r.answer) }),
   'pause-text': (r) => all({ type: 'pause-text', paymentId: id(r.paymentId), text: text(r.text) }),
   'call-contact': (r) => all({ type: 'call-contact', userId: id(r.userId) }),
+  'call-belo': (r) => all({ type: 'call-belo', userId: id(r.userId) }),
   'open-claim': (r) => all({ type: 'open-claim', claimId: id(r.claimId) }),
   'verify-claim': (r) => all({ type: 'verify-claim', claimId: id(r.claimId), otp: id(r.otp) }),
   'keep-in': (r) => all({ type: 'keep-in', userId: id(r.userId), currency: oneOf(CURRENCIES, r.currency) }),
