@@ -172,15 +172,19 @@ function hold(state: DemoState, payment: Payment, { lead, jevLabel = false }: {
   payment.status = 'held';
   payment.heldAt = state.now;
   payment.trace = traceUpTo('watchdog', 'stopped');
+  const contact = trustedContact(state, sender);
+  // Without a trusted contact the person can still ask Belo for help (spec §6.5).
+  const help: ChatButton[] = contact
+    ? callButtons(state, sender)
+    : [{ label: 'Llamar a Belo', action: { type: 'call-belo', userId: sender.id } }];
   pushMessage(state, sender.id, {
     text: `${intro} No salió nada de tu plata.`,
     jevLabel,
     buttons: [
-      ...callButtons(state, sender),
+      ...help,
       { label: 'Cancelar pago', action: { type: 'cancel-payment', paymentId: payment.id } },
     ],
   });
-  const contact = trustedContact(state, sender);
   if (contact) {
     pushMessage(state, contact.id, {
       text: `Retuvimos un pago de ${sender.name} de ${amount} que parece una estafa. Llama a ${sender.name}.`,
@@ -275,4 +279,8 @@ export function callContact(state: DemoState, userId: UserId): void {
   if (!contact) return;
   pushMessage(state, user.id, { text: `Llamando a ${contact.name}… (simulado)` });
   pushMessage(state, contact.id, { text: `${user.name} te está llamando.` });
+}
+
+export function callBelo(state: DemoState, userId: UserId): void {
+  pushMessage(state, getUser(state, userId).id, { text: 'Llamando a Belo… (simulado)' });
 }

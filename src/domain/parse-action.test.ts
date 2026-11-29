@@ -15,6 +15,7 @@ const valid: { [T in ActionBody['type']]: Extract<ActionBody, { type: T }> } = {
   'pause-answer': { type: 'pause-answer', paymentId: 'pay-1', answer: 'no' },
   'pause-text': { type: 'pause-text', paymentId: 'pay-1', text: 'me llamaron' },
   'call-contact': { type: 'call-contact', userId: 'rosa' },
+  'call-belo': { type: 'call-belo', userId: 'andres' },
   'open-claim': { type: 'open-claim', claimId: 'claim-1' },
   'verify-claim': { type: 'verify-claim', claimId: 'claim-1', otp: '000000' },
   'keep-in': { type: 'keep-in', userId: 'rosa', currency: 'COP' },

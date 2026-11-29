@@ -105,6 +105,7 @@ export type ActionBody =
   | { type: 'pause-answer'; paymentId: string; answer: 'yes' | 'no' }
   | { type: 'pause-text'; paymentId: string; text: string }
   | { type: 'call-contact'; userId: UserId }
+  | { type: 'call-belo'; userId: UserId }
   | { type: 'open-claim'; claimId: string }
   | { type: 'verify-claim'; claimId: string; otp: string }
   | { type: 'keep-in'; userId: UserId; currency: Currency }
@@ -128,7 +129,7 @@ export type DemoState = {
 
 export const ACTION_TYPES = [
   'reset', 'beat', 'set-level', 'send', 'confirm-payment', 'cancel-payment', 'pause-answer',
-  'pause-text', 'call-contact', 'open-claim', 'verify-claim', 'keep-in', 'show-jars',
+  'pause-text', 'call-contact', 'call-belo', 'open-claim', 'verify-claim', 'keep-in', 'show-jars',
   'report-start', 'report-text', 'report-set-type', 'report-submit', 'advisor-start',
   'advisor-goal', 'advisor-answer', 'advisor-confirm',
 ] as const satisfies readonly ActionBody['type'][];

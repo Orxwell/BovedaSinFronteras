@@ -346,6 +346,23 @@ test('a hold on another key or sender does not hold a waiting payment', () => {
   assert.equal(waiting.status, 'completed');
 });
 
+test('a hold without a trusted contact offers a simulated call to Belo', () => {
+  const state = registeredRosa();
+  state.keys['@seguridad.belo'].reportStatus = 'confirmed';
+  const payment = send(state, { fromUserId: 'andres', toKey: '@seguridad.belo', amount: { currency: 'USD', minor: 1_000 } });
+  assert.equal(payment.status, 'held');
+  const message = last(state, 'andres');
+  assert.deepEqual(labels(message), ['Llamar a Belo', 'Cancelar pago']);
+  const [call] = message.buttons;
+  const before = money(state);
+  dispatch(state, { ...call.action, id: 'belo', messageId: message.id });
+  assert.equal(last(state, 'andres').text, 'Llamando a Belo… (simulado)');
+  assert.equal(message.answered, false);
+  assert.equal(payment.status, 'held');
+  assert.deepEqual(money(state), before);
+  assert.throws(() => dispatch(state, { id: 'x', type: 'call-belo', userId: '__proto__' }), /unknown user/);
+});
+
 test('a key confirmed by compliance holds the first payment', () => {
   const state = registeredRosa();
   state.keys['@seguridad.belo'].reportStatus = 'confirmed';

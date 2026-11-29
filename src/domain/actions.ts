@@ -1,5 +1,5 @@
 import {
-  answerPause, answerPauseText, callContact, cancelPayment, confirmPayment, sendPayment,
+  answerPause, answerPauseText, callBelo, callContact, cancelPayment, confirmPayment, sendPayment,
 } from './payments.ts';
 import { seedState } from './seed.ts';
 import { ACTION_TYPES } from './types.ts';
@@ -12,8 +12,9 @@ const APPLIED_IDS_LIMIT = 500;
 /** Single entry point for every change. Mutates `state` and returns the state to keep. */
 export function dispatch(state: DemoState, action: Action): DemoState {
   if (state.appliedActionIds.includes(action.id)) return state;
-  // Calling the contact answers nothing: the question on that message stays open.
-  if (action.messageId !== undefined && action.type !== 'call-contact') {
+  // Calling for help answers nothing: the question on that message stays open.
+  const isCall = action.type === 'call-contact' || action.type === 'call-belo';
+  if (action.messageId !== undefined && !isCall) {
     const message = Object.values(state.chats).flat().find((m) => m.id === action.messageId);
     // A second click on the same button arrives with a new action id but the same message.
     if (message?.answered) return state;
@@ -48,6 +49,9 @@ export function dispatch(state: DemoState, action: Action): DemoState {
       return state;
     case 'call-contact':
       callContact(state, action.userId);
+      return state;
+    case 'call-belo':
+      callBelo(state, action.userId);
       return state;
     default: {
       const type: string = action.type;
