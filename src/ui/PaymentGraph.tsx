@@ -205,7 +205,7 @@ function Route({ state, payment }: { state: DemoState; payment: Payment }) {
           )}
         </div>
         <div className="settlement">
-          <p>Compensación entre países en dólares digitales (después, por lotes)</p>
+          <p>Compensación entre países en USDC (después, por lotes)</p>
           <div className="settlement-lane">
             {settled && crossBorder && payment.status === 'completed' && <span aria-hidden="true" />}
           </div>

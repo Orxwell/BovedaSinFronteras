@@ -55,9 +55,12 @@ export type SystemOneResponse = {
 
 export type PauseJudgments = { impersonation: number; scamType: ScamType; scamTypeP: number; pressure: number };
 export type PauseDecision = 'hold' | 'confirm' | 'buttons';
+export type DetectedSignal = { id: string; short: string; label: string; effect: string; negated: boolean };
 export type PauseRecord = {
   text: string; request: SystemOneRequest; response: SystemOneResponse | null;
   judgments: PauseJudgments | null; decision: PauseDecision;
+  /** What the simulated reading understood, in fixed phrases. */
+  signals: DetectedSignal[];
 };
 
 export type Payment = {
@@ -130,6 +133,8 @@ export type DemoState = {
   users: Record<UserId, User>; keys: Record<string, Key>;
   payments: Payment[]; claims: PendingClaim[]; cases: ScamCase[]; complianceQueue: ComplianceHoldRequest[];
   chats: Record<UserId, ChatMessage[]>; appliedActionIds: string[];
+  /** Where each chat stood when the scam moment began; the screen fades what came before. */
+  focusFrom: Partial<Record<UserId, number>>;
 };
 
 export const ACTION_TYPES = [

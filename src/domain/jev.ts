@@ -1,10 +1,11 @@
 // Jev is SIMULATED: no SDK and no network (ADR-002). Every judgment shown to the user must
 // carry the simulated label.
 import { FIXTURES, LOSS_LEVELS, PRESSURE_LEVELS, SCAM_CRITERIA } from './jev-fixtures.ts';
+import { interpretPause } from './interpret.ts';
 import type { JudgmentKind } from './jev-fixtures.ts';
 import type { Money } from './money.ts';
 import type {
-  ChoiceQuestion, PauseJudgments, ScamType, SystemOneRequest, SystemOneResponse,
+  ChoiceQuestion, DetectedSignal, PauseJudgments, ScamType, SystemOneRequest, SystemOneResponse,
 } from './types.ts';
 
 export type { JudgmentKind };
@@ -33,7 +34,9 @@ export function getJudgments(kind: JudgmentKind, request: SystemOneRequest): Sys
   const match = FIXTURES.find(
     (f) => f.kind === kind && f.keywords.every((group) => group.some((word) => text.includes(word))),
   );
-  return match ? structuredClone(match.response) : null;
+  if (match) return structuredClone(match.response);
+  // Pause answers outside the script are read word by word (still simulated).
+  return kind === 'pause' ? interpretPause(text).response : null;
 }
 
 export function buildPauseRequest(text: string, ctx: PauseContext): SystemOneRequest {
@@ -95,8 +98,11 @@ export function toPauseJudgments(response: SystemOneResponse): PauseJudgments {
 /** Interprets what the person answered during a pause. It never acts on the payment. */
 export function judgePauseAnswer(text: string, ctx: PauseContext): {
   request: SystemOneRequest; response: SystemOneResponse | null; judgments: PauseJudgments | null;
+  signals: DetectedSignal[];
 } {
   const request = buildPauseRequest(text, ctx);
   const response = getJudgments('pause', request);
-  return { request, response, judgments: response && toPauseJudgments(response) };
+  // What was understood is shown even when a fixture supplied the numbers.
+  const { signals } = interpretPause(normalize(text));
+  return { request, response, judgments: response && toPauseJudgments(response), signals };
 }

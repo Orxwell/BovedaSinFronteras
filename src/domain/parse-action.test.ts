@@ -9,7 +9,7 @@ const valid: { [T in ActionBody['type']]: Extract<ActionBody, { type: T }> } = {
   reset: { type: 'reset' },
   beat: { type: 'beat', beat: 'b4-scam-attempt' },
   'set-level': { type: 'set-level', userId: 'rosa', level: 'simple' },
-  send: { type: 'send', fromUserId: 'andres', toKey: 'tel:rosa.demo', amount: { currency: 'USD', minor: 20000 } },
+  send: { type: 'send', fromUserId: 'andres', toKey: 'tel:rosa.demo', amount: { currency: 'USDC', minor: 20000 } },
   'confirm-payment': { type: 'confirm-payment', paymentId: 'pay-1' },
   'cancel-payment': { type: 'cancel-payment', paymentId: 'pay-1' },
   'pause-answer': { type: 'pause-answer', paymentId: 'pay-1', answer: 'no' },
@@ -54,9 +54,9 @@ test('rejects any action with a missing field', () => {
 test('drops fields that are not part of the action', () => {
   const parsed = parseAction({
     ...valid.send, id: 'a1', extra: 'x',
-    amount: { currency: 'USD', minor: 1, extra: 'y' },
+    amount: { currency: 'USDC', minor: 1, extra: 'y' },
   });
-  assert.deepEqual(parsed, { ...valid.send, id: 'a1', amount: { currency: 'USD', minor: 1 } });
+  assert.deepEqual(parsed, { ...valid.send, id: 'a1', amount: { currency: 'USDC', minor: 1 } });
 });
 
 test('rejects things that are not an action', () => {
@@ -80,8 +80,8 @@ test('rejects wrong field values', () => {
     { ...valid['set-level'], userId: ['rosa'] },
     { ...valid.send, amount: null },
     { ...valid.send, amount: { currency: 'EUR', minor: 1 } },
-    { ...valid.send, amount: { currency: 'USD', minor: '1' } },
-    { ...valid.send, amount: { currency: 'USD', minor: Number.POSITIVE_INFINITY } },
+    { ...valid.send, amount: { currency: 'USDC', minor: '1' } },
+    { ...valid.send, amount: { currency: 'USDC', minor: Number.POSITIVE_INFINITY } },
     { ...valid['pause-answer'], answer: 'maybe' },
     { ...valid['pause-text'], text: '   ' },
     { ...valid['pause-text'], text: 'x'.repeat(2001) },

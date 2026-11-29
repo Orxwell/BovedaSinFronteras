@@ -43,8 +43,22 @@ export function JevPanel({ state, payment, ready }: { state: DemoState; payment:
   return (
     <section className="tile jev-panel" aria-label="Jev (simulado)">
       <h3 className="eyebrow">Jev (simulado)</h3>
-      {pause ? <p className="quote">“{pause.text}”</p>
+      {pause ? <p className="quote" data-clamp={pause.signals.length > 0 || undefined}>“{pause.text}”</p>
         : <p className="jev-empty">Jev solo entra cuando la persona responde con sus palabras.</p>}
+      {pause && pause.signals.length > 0 && (
+        <p className="jev-signals">
+          <span className="jev-signals-lead">Entendió:</span>
+          {pause.signals.map((signal) => (
+            <span key={signal.id} aria-hidden="true" data-negated={signal.negated || undefined}
+              title={signal.negated ? `${signal.label}: descartado por una negación` : `${signal.label}: ${signal.effect}`}>
+              {signal.short} <b>{signal.negated ? 'no' : signal.effect.split(' ')[0]}</b>
+            </span>
+          ))}
+          <span className="sr-only">
+            {pause.signals.map((s) => `${s.label}: ${s.negated ? 'descartado por una negación' : s.effect}.`).join(' ')}
+          </span>
+        </p>
+      )}
       <div className="jev-rows" data-dim={!judged || undefined}>
         {rows.map((row, i) => {
           const start = FIRST_BAR + i * BAR_GAP;
@@ -69,7 +83,7 @@ export function JevPanel({ state, payment, ready }: { state: DemoState; payment:
           );
         })}
       </div>
-      {pause && !pause.response && <p className="jev-note">Sin coincidencia en el guion: no hay respuesta de Jev.</p>}
+      {pause && !pause.response && <p className="jev-note">No hay señales suficientes para juzgar: la persona responde con los botones.</p>}
       {line && <p className="decision" role="status" data-tone={tone} data-late={judged || undefined} style={after}>{line}</p>}
       {/* With the answers from the first moment: every judgment on screen carries the label. */}
       {judged && <p className="jev-note jev-legend">{JEV_LABEL}</p>}

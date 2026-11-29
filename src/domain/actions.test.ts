@@ -20,8 +20,8 @@ test('seed has the planned clock, balances, keys and history', () => {
   const day = 24 * 60 * 60 * 1000;
   assert.equal(s.now, Date.parse('2026-11-28T14:50:00Z'));
   assert.deepEqual(Object.keys(s.users), ['andres', 'rosa', 'mule1', 'shop']);
-  assert.deepEqual(s.users.andres.balances, { USD: 124000, COP: 0 });
-  assert.deepEqual(s.users.rosa.balances, { USD: 0, COP: 0 });
+  assert.deepEqual(s.users.andres.balances, { USDC: 124000, COP: 0 });
+  assert.deepEqual(s.users.rosa.balances, { USDC: 0, COP: 0 });
   assert.deepEqual(
     Object.values(s.keys).map((k) => [k.key, k.ownerId, k.holderMasked, k.registeredAt && (s.now - k.registeredAt) / day]),
     [
@@ -33,19 +33,19 @@ test('seed has the planned clock, balances, keys and history', () => {
   );
   assert.deepEqual(
     s.payments.map((p) => [p.fromUserId, p.status, p.amount.currency, p.amount.minor]),
-    [15000, 65000, 32000, 41000].map((minor) => ['andres', 'completed', 'USD', minor]),
+    [15000, 65000, 32000, 41000].map((minor) => ['andres', 'completed', 'USDC', minor]),
   );
   assert.ok(s.payments.every((p) => p.createdAt < s.now));
 });
 
-test('Andrés starts with the button that sends US$200 to Rosa', () => {
+test('Andrés starts with the button that sends 200 USDC to Rosa', () => {
   const [message, ...rest] = seedState().chats.andres;
   assert.equal(rest.length, 0);
   assert.equal(message.text, 'Mamá (celular ficticio) aún no tiene Belo. Le llegará un link para recibir.');
   assert.deepEqual(message.buttons, [
     {
-      label: 'Enviar US$200',
-      action: { type: 'send', fromUserId: 'andres', toKey: 'tel:rosa.demo', amount: { currency: 'USD', minor: 20000 } },
+      label: 'Enviar 200 USDC',
+      action: { type: 'send', fromUserId: 'andres', toKey: 'tel:rosa.demo', amount: { currency: 'USDC', minor: 20000 } },
     },
   ]);
 });
@@ -101,7 +101,7 @@ test('an action pointing at a message that no longer exists changes nothing', ()
   const messageId = old.chats.rosa[0].id;
   const s = dispatch(old, { id: 'b', type: 'reset' });
   assert.throws(
-    () => dispatch(s, { id: 'c', type: 'keep-in', userId: 'rosa', currency: 'USD', messageId }),
+    () => dispatch(s, { id: 'c', type: 'keep-in', userId: 'rosa', currency: 'USDC', messageId }),
     /unknown message/,
   );
   assert.deepEqual(s, seedState());

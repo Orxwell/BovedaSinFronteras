@@ -10,8 +10,9 @@ const LEVELS: { id: UiLevel; label: string }[] = [
 
 function Balance({ user }: { user: User }) {
   const home = user.homeCurrency;
-  const other: Currency = home === 'COP' ? 'USD' : 'COP';
-  const money = (currency: Currency) => formatMoney({ currency, minor: user.balances[currency] });
+  const other: Currency = home === 'COP' ? 'USDC' : 'COP';
+  // The unit goes in <small>, so the USDC suffix is dropped here.
+  const money = (currency: Currency) => formatMoney({ currency, minor: user.balances[currency] }).replace(' USDC', '');
   return (
     <div className="balance">
       <span className="label">Tu saldo</span>

@@ -116,21 +116,21 @@ test('the balance lists the home currency first and totals in pesos', () => {
   const { andres } = seedState().users;
   assert.deepEqual(balanceSummary(andres), {
     rows: [
-      { label: 'Dólares', amount: { currency: 'USD', minor: 124_000 }, equivalent: { currency: 'COP', minor: 4_960_000 } },
+      { label: 'USDC', amount: { currency: 'USDC', minor: 124_000 }, equivalent: { currency: 'COP', minor: 4_328_418 } },
       { label: 'Pesos', amount: { currency: 'COP', minor: 0 }, equivalent: null },
     ],
-    totalCop: { currency: 'COP', minor: 4_960_000 },
+    totalCop: { currency: 'COP', minor: 4_328_418 },
   });
 });
 
 test('cents convert to whole pesos and savings count in the total', () => {
   const { rosa } = seedState().users;
-  rosa.balances = { USD: 1, COP: 39 };
+  rosa.balances = { USDC: 1, COP: 39 };
   rosa.savingsCop = 100_000;
   const { rows, totalCop } = balanceSummary(rosa);
-  assert.deepEqual(rows.map((r) => r.label), ['Pesos', 'Dólares', 'Ahorro']);
-  assert.deepEqual(rows[1].equivalent, { currency: 'COP', minor: 40 });
-  assert.deepEqual(totalCop, { currency: 'COP', minor: 100_079 });
+  assert.deepEqual(rows.map((r) => r.label), ['Pesos', 'USDC', 'Ahorro']);
+  assert.deepEqual(rows[1].equivalent, { currency: 'COP', minor: 34 });
+  assert.deepEqual(totalCop, { currency: 'COP', minor: 100_073 });
 });
 
 test('only the last message is current when no question takes text', () => {

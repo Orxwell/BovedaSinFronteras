@@ -1,7 +1,7 @@
 // A payment to a phone without an account waits here until the code sent to that phone comes
 // back. The sender is already debited; only the right code credits, and only once.
 import { nextId, pushMessage } from './chat.ts';
-import { copToUsd, formatMoney, usdToCop } from './money.ts';
+import { copToUsdc, formatMoney, usdcToCop } from './money.ts';
 import type { Currency, Money } from './money.ts';
 import { convert, getKey, getPayment, getUser, traceUpTo } from './payments.ts';
 import type { ChatMessage, DemoState, Payment, PendingClaim, User, UserId } from './types.ts';
@@ -13,7 +13,7 @@ export const CLAIM_OTP = '4821';
 const PHONE_USERS: Record<string, UserId> = { 'tel:rosa.demo': 'rosa' };
 
 const DIGITAL_DOLLAR =
-  'Un dólar digital es plata en dólares dentro de la app: en pesos puede valer más o menos según el día.';
+  'USDC es un dólar digital: 1 USDC vale 1 dólar, y en pesos puede valer más o menos según el día.';
 
 function getClaim(state: DemoState, claimId: string): PendingClaim {
   const claim = state.claims.find((c) => c.id === claimId);
@@ -118,18 +118,18 @@ export function verifyClaim(state: DemoState, claimId: string, otp: string): voi
     card: { kind: 'jars', userId: user.id },
     buttons: [
       { label: 'En pesos', action: { type: 'keep-in', userId: user.id, currency: 'COP' } },
-      { label: 'En dólares', action: { type: 'keep-in', userId: user.id, currency: 'USD' } },
+      { label: 'En dólares (USDC)', action: { type: 'keep-in', userId: user.id, currency: 'USDC' } },
     ],
   });
   // The second send of the story is offered only while it has not gone out.
-  const next: Money = { currency: 'USD', minor: 2_000 };
+  const next: Money = { currency: 'USDC', minor: 2_000 };
   const alreadySent = state.payments.some(
     (p) => p.fromUserId === sender.id && p.toKey === key.key && p.amount.minor === next.minor,
   );
   pushMessage(state, sender.id, {
     text: `${user.name} recibió tu plata.`,
     buttons: alreadySent ? [] : [{
-      label: 'Enviar US$20',
+      label: 'Enviar 20 USDC',
       action: { type: 'send', fromUserId: sender.id, toKey: key.key, amount: next },
     }],
   });
@@ -138,12 +138,12 @@ export function verifyClaim(state: DemoState, claimId: string, otp: string): voi
 export function keepIn(state: DemoState, userId: UserId, currency: Currency): void {
   const user = getUser(state, userId);
   let lead = 'Listo, tu plata queda como está.';
-  if (currency === 'USD') {
-    const dollars = copToUsd({ currency: 'COP', minor: user.balances.COP });
+  if (currency === 'USDC') {
+    const dollars = copToUsdc({ currency: 'COP', minor: user.balances.COP });
     // Only the pesos that make whole cents are converted; the rest stays in pesos.
-    user.balances.COP -= usdToCop(dollars).minor;
-    user.balances.USD += dollars.minor;
-    if (dollars.minor > 0) lead = 'Listo, pasamos tus pesos a dólares.';
+    user.balances.COP -= usdcToCop(dollars).minor;
+    user.balances.USDC += dollars.minor;
+    if (dollars.minor > 0) lead = 'Listo, pasamos tus pesos a USDC.';
   }
   pushMessage(state, user.id, { text: `${lead} ${DIGITAL_DOLLAR}`, card: { kind: 'jars', userId: user.id } });
 }

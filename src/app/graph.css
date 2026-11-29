@@ -85,6 +85,11 @@
 
 .jev-panel { gap: 5px; overflow-y: auto; }
 .quote { padding: 6px 10px; background: var(--raised); border-radius: 14px 14px 14px 4px; font-size: 0.78rem; font-weight: 700; overflow-wrap: anywhere; animation: rise 400ms ease both; }
+/* One line under the quote: what was understood and its weight. The quote is in Rosa's chat too. */
+.quote[data-clamp] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jev-signals { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 0.66rem; animation: rise 400ms ease both; }
+.jev-signals-lead { color: var(--muted); font-weight: 700; }
+.jev-signals [data-negated] { color: var(--muted); text-decoration: line-through; }
 .jev-empty { padding: 7px 10px; background: var(--sunken); border-radius: 12px; color: var(--muted); font-size: 0.8rem; }
 .jev-rows { display: flex; flex-direction: column; gap: 6px; transition: opacity 400ms; }
 .jev-rows[data-dim] { opacity: 0.35; }

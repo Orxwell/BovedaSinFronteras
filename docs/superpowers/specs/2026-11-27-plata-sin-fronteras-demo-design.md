@@ -1,6 +1,6 @@
 # Plata sin fronteras: diseño de la demo
 
-Fecha: 2026-11-27 · Actualizado: 2026-11-28 (hosting en Render y acceso desde computador, tablet y teléfono) · Estado: borrador para aprobación · Planteamiento del reto: [docs/reto-belo-plata-sin-fronteras.md](../../reto-belo-plata-sin-fronteras.md)
+Fecha: 2026-11-27 · Actualizado: 2026-11-28 (hosting en Render y acceso desde computador, tablet y teléfono); 2026-11-29 (moneda USDC con TRM 3.490,66 COP en vez de US$ a 4.000; guía paso a paso, página de presentación y lector local de español para la pausa) · Estado: borrador para aprobación · Planteamiento del reto: [docs/reto-belo-plata-sin-fronteras.md](../../reto-belo-plata-sin-fronteras.md)
 
 ## 1. Intención
 

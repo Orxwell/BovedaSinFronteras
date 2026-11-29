@@ -43,11 +43,11 @@ test('a send to a phone without an account waits to be claimed', () => {
   assert.equal(payment.credited, null);
   assert.equal(payment.trace.filter((t) => t.status === 'done').reduce((sum, t) => sum + t.ms, 0), 540);
   assert.deepEqual(payment.trace.at(-1), { step: 'credit', ms: 200, status: 'waiting' });
-  assert.equal(state.users.andres.balances.USD, 104_000);
+  assert.equal(state.users.andres.balances.USDC, 104_000);
   assert.equal(state.claims.length, 1);
   assert.deepEqual(state.claims[0], {
     id: claimId(state), paymentId: payment.id, toKey: 'tel:rosa.demo',
-    amount: { currency: 'USD', minor: 20_000 }, otp: '4821', claimed: false, stage: 'link-sent',
+    amount: { currency: 'USDC', minor: 20_000 }, otp: '4821', claimed: false, stage: 'link-sent',
   });
   assert.equal(last(state, 'andres').text, 'Le avisamos a Mamá. La plata la espera hasta que la reclame.');
   const link = last(state, 'rosa');
@@ -116,7 +116,7 @@ test('a wrong code credits nothing and can be retried', () => {
   assert.equal(retry.text, 'Ese código no coincide. Revisa el SMS.');
   assert.deepEqual(retry.expectsText, { type: 'verify-claim', claimId: claimId(state) });
   state = tap(state, 'rosa', 'Usar el código 4821');
-  assert.equal(state.users.rosa.balances.COP, 800_000);
+  assert.equal(state.users.rosa.balances.COP, 698_132);
 });
 
 test('the right code registers, credits and asks where to keep the money', () => {
@@ -125,42 +125,42 @@ test('the right code registers, credits and asks where to keep the money', () =>
   assert.equal(state.users.rosa.registered, true);
   assert.equal(state.keys['tel:rosa.demo'].ownerId, 'rosa');
   assert.equal(state.keys['tel:rosa.demo'].registeredAt, state.now);
-  assert.equal(state.users.rosa.balances.COP, 800_000);
+  assert.equal(state.users.rosa.balances.COP, 698_132);
   assert.equal(payment.status, 'completed');
-  assert.deepEqual(payment.credited, { currency: 'COP', minor: 800_000 });
+  assert.deepEqual(payment.credited, { currency: 'COP', minor: 698_132 });
   assert.equal(payment.trace.reduce((sum, t) => sum + t.ms, 0), 740);
   assert.ok(payment.trace.every((t) => t.status === 'done'));
   const welcome = last(state, 'rosa');
-  assert.equal(welcome.text, '¡Listo! Recibiste $800.000 de Andrés. ¿Dónde los quieres guardar?');
+  assert.equal(welcome.text, '¡Listo! Recibiste $698.132 de Andrés. ¿Dónde los quieres guardar?');
   assert.deepEqual(welcome.card, { kind: 'jars', userId: 'rosa' });
-  assert.deepEqual(labels(welcome), ['En pesos', 'En dólares']);
+  assert.deepEqual(labels(welcome), ['En pesos', 'En dólares (USDC)']);
   assert.equal(last(state, 'andres').text, 'Rosa recibió tu plata.');
-  assert.deepEqual(labels(last(state, 'andres')), ['Enviar US$20']);
+  assert.deepEqual(labels(last(state, 'andres')), ['Enviar 20 USDC']);
 });
 
 test('claiming twice credits once', () => {
   const state = verify(verify(withCode()));
-  assert.equal(state.users.rosa.balances.COP, 800_000);
+  assert.equal(state.users.rosa.balances.COP, 698_132);
   act(state, { type: 'open-claim', claimId: claimId(state) });
   assert.equal(state.claims[0].claimed, true);
-  assert.equal(state.users.rosa.balances.COP, 800_000);
+  assert.equal(state.users.rosa.balances.COP, 698_132);
 });
 
 test('keeping dollars converts the pesos and keeps any remainder', () => {
   const state = verify(withCode());
-  state.users.rosa.balances.COP = 800_039;
-  act(state, { type: 'keep-in', userId: 'rosa', currency: 'USD' });
-  assert.deepEqual(state.users.rosa.balances, { USD: 20_000, COP: 39 });
+  state.users.rosa.balances.COP = 698_162;
+  act(state, { type: 'keep-in', userId: 'rosa', currency: 'USDC' });
+  assert.deepEqual(state.users.rosa.balances, { USDC: 20_000, COP: 30 });
   assert.deepEqual(last(state, 'rosa').card, { kind: 'jars', userId: 'rosa' });
   assert.match(last(state, 'rosa').text, /dólar digital/);
-  act(state, { type: 'keep-in', userId: 'rosa', currency: 'USD' });
-  assert.deepEqual(state.users.rosa.balances, { USD: 20_000, COP: 39 });
+  act(state, { type: 'keep-in', userId: 'rosa', currency: 'USDC' });
+  assert.deepEqual(state.users.rosa.balances, { USDC: 20_000, COP: 30 });
 });
 
 test('keeping pesos only confirms', () => {
   const state = verify(withCode());
   act(state, { type: 'keep-in', userId: 'rosa', currency: 'COP' });
-  assert.deepEqual(state.users.rosa.balances, { USD: 0, COP: 800_000 });
+  assert.deepEqual(state.users.rosa.balances, { USDC: 0, COP: 698_132 });
   assert.match(last(state, 'rosa').text, /dólar digital/);
 });
 
@@ -169,7 +169,7 @@ test('the jars can be shown, and unknown users or claims throw', () => {
   assert.deepEqual(last(state, 'andres').card, { kind: 'jars', userId: 'andres' });
   for (const userId of ['nobody', '__proto__']) {
     assert.throws(() => act(state, { type: 'show-jars', userId }), /unknown user/);
-    assert.throws(() => act(state, { type: 'keep-in', userId, currency: 'USD' }), /unknown user/);
+    assert.throws(() => act(state, { type: 'keep-in', userId, currency: 'USDC' }), /unknown user/);
   }
   assert.throws(() => act(state, { type: 'verify-claim', claimId: '__proto__', otp: '4821' }), /unknown claim/);
 });
@@ -183,7 +183,7 @@ test('the full story reaches the pause at beat 4, then beat 5 gets a notice', ()
   state = tap(state, 'rosa', 'En pesos');
   state = act(state, { type: 'beat', beat: 'b3-second-send' });
   assert.equal(toMother(state).at(-1)?.status, 'completed');
-  assert.equal(state.users.rosa.balances.COP, 880_000);
+  assert.equal(state.users.rosa.balances.COP, 767_945);
   state = act(state, { type: 'beat', beat: 'b4-scam-attempt' });
   const scam = state.payments.at(-1);
   assert.equal(state.now, Date.parse('2026-11-29T03:40:00Z'));
@@ -193,7 +193,7 @@ test('the full story reaches the pause at beat 4, then beat 5 gets a notice', ()
   state = act(state, { type: 'beat', beat: 'b5-fake-purchase' });
   assert.equal(state.payments.at(-1)?.toKey, '@ofertas.tienda');
   assert.equal(state.payments.at(-1)?.status, 'awaiting-confirm');
-  assert.equal(state.users.rosa.balances.COP, 880_000);
+  assert.equal(state.users.rosa.balances.COP, 767_945);
 });
 
 test('each beat runs once and keeps the clock when it does nothing', () => {
@@ -209,13 +209,13 @@ test('each beat runs once and keeps the clock when it does nothing', () => {
 });
 
 test('a beat after the same chat button does not send twice', () => {
-  let state = tap(seedState(), 'andres', 'Enviar US$200');
+  let state = tap(seedState(), 'andres', 'Enviar 200 USDC');
   state = act(state, { type: 'beat', beat: 'b1-first-send' });
   assert.equal(toMother(state).length, 1);
   assert.equal(state.claims.length, 1);
   state = verify(act(act(state, { type: 'open-claim', claimId: claimId(state) }),
     { type: 'set-level', userId: 'rosa', level: 'simple' }));
-  state = tap(state, 'andres', 'Enviar US$20');
+  state = tap(state, 'andres', 'Enviar 20 USDC');
   state = act(state, { type: 'beat', beat: 'b3-second-send' });
   assert.equal(toMother(state).length, 2);
 });
@@ -243,14 +243,14 @@ test('beats pressed out of order still send each payment once', () => {
     state = act(state, { type: 'set-level', userId: 'rosa', level: 'simple' });
     state = act(state, { type: 'verify-claim', claimId: id, otp: CLAIM_OTP });
   }
-  assert.equal(state.users.rosa.balances.COP, 880_000);
+  assert.equal(state.users.rosa.balances.COP, 767_945);
   // The second send already went out, so no claim offers it again.
-  assert.deepEqual(state.chats.andres.flatMap(labels).filter((l) => l === 'Enviar US$20'), []);
+  assert.deepEqual(state.chats.andres.flatMap(labels).filter((l) => l === 'Enviar 20 USDC'), []);
 });
 
 test('a rejected beat keeps the clock and leaves its button open', () => {
   const start = seedState();
-  start.users.andres.balances.USD = 0;
+  start.users.andres.balances.USDC = 0;
   let state = act(start, { type: 'beat', beat: 'b1-first-send' });
   state = act(state, { type: 'beat', beat: 'b4-scam-attempt' });
   assert.equal(state.now, seedState().now);
@@ -261,4 +261,39 @@ test('a rejected beat changes no money', () => {
   const state = act(seedState(), { type: 'beat', beat: 'b4-scam-attempt' });
   assert.equal(state.payments.length, seedState().payments.length);
   assert.match(last(state, 'rosa').text, /^No enviamos nada\./);
+});
+
+test('the scam moment marks where each chat stood, so earlier moments can step back', () => {
+  let state = act(seedState(), { type: 'beat', beat: 'b1-first-send' });
+  assert.deepEqual(state.focusFrom, {});
+  state = act(state, { type: 'beat', beat: 'b4-scam-attempt' });
+  // Rosa has no account yet, so beat 4 sends nothing and marks nothing.
+  assert.deepEqual(state.focusFrom, {});
+  state = verify(withCode());
+  const lengths = { rosa: state.chats.rosa.length, andres: state.chats.andres.length };
+  state = act(state, { type: 'beat', beat: 'b4-scam-attempt' });
+  assert.equal(state.focusFrom.rosa, lengths.rosa);
+  assert.equal(state.focusFrom.andres, lengths.andres);
+  assert.ok(state.chats.rosa.length > lengths.rosa);
+});
+
+test('moments 4 and 5 still happen when Rosa kept her money in USDC', () => {
+  let state = verify(withCode());
+  state = tap(state, 'rosa', 'En dólares (USDC)');
+  const usdc = state.users.rosa.balances.USDC;
+  assert.ok(usdc > 0);
+  state = act(state, { type: 'beat', beat: 'b4-scam-attempt' });
+  const scam = state.payments.at(-1);
+  assert.deepEqual(scam?.amount, { currency: 'USDC', minor: usdc });
+  assert.equal(scam?.status, 'paused');
+  state = tap(state, 'rosa', 'Sí');
+  state = act(state, { type: 'beat', beat: 'b5-fake-purchase' });
+  const purchase = state.payments.at(-1);
+  assert.equal(purchase?.toKey, '@ofertas.tienda');
+  // COP 150.000 at the demo TRM, rounded down to the cent.
+  assert.deepEqual(purchase?.amount, { currency: 'USDC', minor: 4_297 });
+  assert.equal(purchase?.status, 'awaiting-confirm');
+  const count = state.payments.length;
+  state = act(state, { type: 'beat', beat: 'b5-fake-purchase' });
+  assert.equal(state.payments.length, count, 'pressing 5 again sends nothing');
 });

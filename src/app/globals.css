@@ -84,6 +84,7 @@ button:disabled { cursor: default; opacity: 0.55; }
 .topbar { display: flex; align-items: center; gap: 14px; min-height: 46px; }
 .brand { display: flex; align-items: center; gap: 9px; font-size: 1.06rem; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
 .brand i { display: grid; place-items: center; width: 30px; height: 30px; background: var(--forest); border-radius: 9px; color: var(--volt); }
+.brand-link { display: inherit; align-items: inherit; gap: inherit; color: inherit; text-decoration: none; }
 .brand-group { display: flex; align-items: center; gap: 10px; }
 .chip { padding: 6px 11px; background: var(--surface); border-radius: 999px; color: var(--muted); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
 .notice { background: var(--amber-soft); border-radius: 12px; padding: 8px 12px; text-align: center; }
@@ -108,6 +109,27 @@ button:disabled { cursor: default; opacity: 0.55; }
 .reset { display: grid; place-items: center; min-width: 40px; min-height: 40px; padding: 0 10px; background: var(--surface); border-radius: 999px; font-size: 0.8rem; }
 .reset[data-confirming] { background: var(--amber); color: var(--on-amber); }
 .narrow, .tabs { display: none; }
+
+/* ---------- guide ---------- */
+.guide { flex: 1; display: flex; align-items: center; gap: 12px; max-width: 860px; margin: 0 auto; padding: 6px 6px 6px 8px; background: var(--forest); border-radius: 18px; color: var(--on-forest); }
+.guide-count { display: grid; place-items: center; min-width: 44px; height: 44px; background: var(--volt); border-radius: 13px; color: var(--on-volt); font-size: 1.05rem; font-weight: 800; }
+.guide-count small { font-size: 0.7rem; font-weight: 700; opacity: 0.7; }
+.guide-body { flex: 1; min-width: 0; animation: rise 350ms ease both; }
+.guide-body b { display: block; font-size: 0.9rem; }
+.guide-body p { color: var(--forest-muted); font-size: 0.8rem; line-height: 1.35; }
+.guide-next { min-height: 40px; padding: 8px 18px; background: var(--volt); border-radius: 999px; color: var(--on-volt); font-weight: 800; white-space: nowrap; }
+.mode { min-height: 40px; padding: 0 14px; background: var(--surface); border-radius: 999px; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+@keyframes beckon { 0%, 100% { box-shadow: 0 0 0 0 rgb(213 252 101 / 0); } 50% { box-shadow: 0 0 0 6px rgb(213 252 101 / 0.9); } }
+[data-guide] { animation: beckon 1.6s ease-in-out infinite; }
+button[data-guide] { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* The guide points at the box itself, not at the whole composer. */
+.composer[data-guide] { animation: none; }
+.composer[data-guide] input { border-color: var(--ink); animation: beckon 1.6s ease-in-out infinite; }
+.view[data-guide] { border-radius: var(--radius); }
+/* A suggestion above the box: one line, so the question above keeps its room. */
+.example { display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: 36px; padding: 7px 12px; overflow: hidden; background: var(--raised); border: 1px dashed var(--ink); border-radius: 12px; color: var(--ink); font-size: 0.72em; font-weight: 600; text-align: left; }
+.example b { flex: none; }
+.example span { min-width: 0; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- phone ---------- */
 .phone {
@@ -169,16 +191,18 @@ button:disabled { cursor: default; opacity: 0.55; }
 .actions button:first-child, .actions[data-even] button:nth-child(-n + 2) { background: var(--primary); color: var(--on-primary); }
 .actions[data-even] button:nth-child(-n + 2) { min-width: 96px; }
 
-/* Microphone, box and send in one row; the voice notes go under them. */
-.composer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 7px; align-items: center; }
-.composer .voice { display: contents; }
-.composer-row { grid-column: 1 / -1; display: flex; gap: 7px; }
-.composer .voice ~ .composer-row { grid-column: 2; grid-row: 1; }
-.voice .card-note { grid-column: 1 / -1; }
-.composer input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 13px; background: var(--raised); border: 1px solid var(--line); border-radius: 15px; }
-.composer-row button { background: var(--primary); color: var(--on-primary); }
-.mic { grid-column: 1; grid-row: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 14px; background: var(--volt); color: var(--on-volt); }
-.voice [role='status']:empty { position: absolute; }
+/* The composer docks under the log: one line to type, speak and send; notes in small print under it. */
+.composer { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.composer-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px; }
+.composer-row .card-note { order: 1; grid-column: 1 / -1; font-size: 0.72rem; line-height: 1.35; }
+.composer-row [role='status']:empty { display: none; }
+.composer input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 14px; background: var(--raised); border: 1px solid var(--line); border-radius: 14px; transition: border-color 150ms; }
+.composer input:focus-visible { outline: none; border-color: var(--ink); }
+.send { min-width: 0; padding-inline: 16px; background: var(--primary); color: var(--on-primary); }
+/* In the row the microphone is a square icon; its word stays for screen readers. */
+.mic { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; background: var(--volt); border-radius: 14px; color: var(--on-volt); }
+.mic-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mic[data-listening] { background: var(--amber); color: var(--on-amber); animation: beckon 1.2s ease-in-out infinite; }
 
 /* ---------- cards ---------- */
 .card { align-self: stretch; padding: 10px 16px; background: var(--raised); border-radius: 18px; }
@@ -196,20 +220,30 @@ button:disabled { cursor: default; opacity: 0.55; }
 .phone[data-level='simple'] .card-note, .phone[data-level='simple'] .simulated { font-size: 1rem; }
 .phone[data-level='simple'] .message:not([data-current]) .bubble { background: transparent; color: var(--muted); }
 .phone[data-level='simple'] .message[data-current] .bubble { max-width: 100%; border: 2px solid var(--ink); }
+/* Earlier moments stay readable but step back, so the scam moment stands out. */
+.message[data-past] { gap: 2px; }
+.message[data-past] .bubble, .phone[data-level] .message[data-past] .bubble {
+  padding-block: 2px; background: transparent; border: 0; color: var(--muted); font-size: 0.78em; font-style: italic;
+}
+.message[data-past] .card, .message[data-past] .jev-label { opacity: 0.55; font-size: 0.85em; }
 .phone[data-level='simple'] .actions { align-self: stretch; flex-direction: column; }
 .phone[data-level='simple'] .actions button { min-height: 46px; }
 /* Two short answers of equal weight side by side; anything else on its own row. */
 .phone[data-level='simple'] .actions[data-even] { display: grid; grid-template-columns: 1fr 1fr; }
 .phone[data-level='simple'] .actions[data-even] button:nth-child(n + 3) { grid-column: 1 / -1; }
-/* At 20 px the row has no room for the box: the microphone gets its own row. */
-.phone[data-level='simple'] .mic { grid-column: 1 / -1; }
-.phone[data-level='simple'] .composer .voice ~ .composer-row { grid-column: 1 / -1; grid-row: auto; }
+/* At 20 px the box takes the whole line; speak and send sit under it as two equal, labelled buttons. */
+.phone[data-level='simple'] .composer-row:has(.mic) { grid-template-columns: 1fr 1fr; }
+.phone[data-level='simple'] .composer-row:has(.mic) input { grid-column: 1 / -1; }
+.phone[data-level='simple'] .mic { display: flex; gap: 8px; width: auto; min-height: 48px; }
+.phone[data-level='simple'] .mic-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-weight: 700; }
+.phone[data-level='simple'] .send, .phone[data-level='simple'] .composer input { min-height: 48px; }
+.phone[data-level='simple'] .composer-row .card-note { font-size: 0.85rem; }
 .phone[data-level='compact'] .log, .phone[data-level='compact'] .composer { font-size: 0.875rem; }
 
 /* Too narrow for the moments beside the brand: they go to their own row. */
 @media (max-width: 1180px) {
   .topbar { flex-wrap: wrap; gap: 8px; }
-  .controls { flex-basis: 100%; }
+  .controls { flex-basis: 100%; order: 3; }
 }
 
 @media (max-width: 899px) {
@@ -219,7 +253,10 @@ button:disabled { cursor: default; opacity: 0.55; }
   .brand { gap: 7px; font-size: 0.95rem; }
   .brand i { width: 26px; height: 26px; }
   .controls { flex-basis: 100%; }
-  .moments { max-width: none; }
+  .moments, .guide { max-width: none; }
+  .guide { gap: 8px; padding: 6px; }
+  .guide-count { min-width: 38px; height: 38px; }
+  .guide-body p { font-size: 0.76rem; }
   .moments button { padding-inline: 0; font-size: 0.95rem; }
   .views { display: flex; flex-direction: column; }
   .view { display: none; flex: 1; overflow-y: auto; }
