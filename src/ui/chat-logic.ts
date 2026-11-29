@@ -1,5 +1,10 @@
 // The parts of the interface that can go wrong quietly, kept free of React so they can be tested.
-import type { ActionBody, ChatMessage, TextTarget } from '../domain/types.ts';
+import type { ActionBody, ChatButton, ChatMessage, TextTarget } from '../domain/types.ts';
+
+/** Where the person decides about a payment, no option may look like the recommended one. */
+export function needsEvenWeight(buttons: ChatButton[]): boolean {
+  return buttons.some(({ action }) => action.type === 'pause-answer' || action.type === 'confirm-payment');
+}
 
 // Report and advisor questions get their input with the pull requests that add those flows.
 const hasInput = ({ answered, expectsText }: ChatMessage) =>

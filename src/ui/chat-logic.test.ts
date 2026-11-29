@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import { dispatch } from '../domain/actions.ts';
 import { seedState } from '../domain/seed.ts';
 import type { ActionBody, DemoState } from '../domain/types.ts';
-import { createSyncGate, hasUnseen, newActionId, openTextPrompt, textAction } from './chat-logic.ts';
+import {
+  createSyncGate, hasUnseen, needsEvenWeight, newActionId, openTextPrompt, textAction,
+} from './chat-logic.ts';
 
 const act = (state: DemoState, body: ActionBody, messageId?: string) =>
   dispatch(state, { ...body, id: newActionId(), messageId });
@@ -52,6 +54,19 @@ test('blank text and questions without a screen yet build no action', () => {
   assert.equal(textAction({ type: 'pause-text', paymentId: 'p' }, '   '), null);
   assert.equal(textAction({ type: 'report-text' }, 'hola'), null);
   assert.equal(textAction({ type: 'advisor-answer' }, 'hola'), null);
+});
+
+test('answering the pause and confirming a payment push no option', () => {
+  assert.equal(needsEvenWeight(openTextPrompt(paused().chats.rosa)?.buttons ?? []), true);
+  const confirming = tap(paused(), 'No').chats.rosa.at(-1);
+  assert.deepEqual(confirming?.buttons.map((b) => b.label), ['Confirmar', 'Cancelar']);
+  assert.equal(needsEvenWeight(confirming?.buttons ?? []), true);
+});
+
+test('asking for help on a held payment stays the highlighted button', () => {
+  const held = tap(paused(), 'Sí').chats.rosa.at(-1);
+  assert.deepEqual(held?.buttons.map((b) => b.label), ['Llamar a Andrés', 'Cancelar pago']);
+  assert.equal(needsEvenWeight(held?.buttons ?? []), false);
 });
 
 test('a chat has unseen messages only when its last one was not seen', () => {

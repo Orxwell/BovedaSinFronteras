@@ -4,19 +4,17 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { JEV_LABEL } from '../domain/copy.ts';
 import type { ActionBody, ChatMessage } from '../domain/types.ts';
-import { openTextPrompt, textAction } from './chat-logic.ts';
+import { needsEvenWeight, openTextPrompt, textAction } from './chat-logic.ts';
 
 type Send = (body: ActionBody, messageId?: string) => Promise<boolean>;
 
 function Message({ message, busy, onAction }: { message: ChatMessage; busy: boolean; onAction: Send }) {
-  // A yes or no safety question must not push either answer.
-  const evenWeight = message.buttons.some(({ action }) => action.type === 'pause-answer');
   return (
     <li className="message" data-from={message.from}>
       <p className="bubble">{message.text}</p>
       {message.jevLabel && <p className="jev-label">{JEV_LABEL}</p>}
       {!message.answered && message.buttons.length > 0 && (
-        <div className="actions" data-even={evenWeight || undefined}>
+        <div className="actions" data-even={needsEvenWeight(message.buttons) || undefined}>
           {message.buttons.map((button) => (
             <button key={button.label} type="button" disabled={busy}
               onClick={() => void onAction(button.action, message.id)}>

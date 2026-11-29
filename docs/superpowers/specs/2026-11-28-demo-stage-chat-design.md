@@ -62,6 +62,7 @@ Adaptaciones propuestas y no objetadas por el usuario:
 - Encabezado con el nombre y el saldo en su moneda; la otra moneda en una línea pequeña si es mayor que cero. Sin cuenta registrada no hay saldo: "Aún sin cuenta".
 - Chat: Belo a la izquierda, la persona a la derecha, `external` como notificación. Las tarjetas se ven solo como texto hasta PR-08.
 - Botones solo si el mensaje no está respondido; envían el `messageId`.
+- Donde la persona decide sobre un pago ("Sí"/"No" en la pausa y "Continuar" o "Confirmar" frente a "Cancelar"), las dos opciones tienen el mismo peso visual, para no empujar a pagar (decisión del usuario, 2026-11-28).
 - Entrada de texto: la toma **el mensaje sin responder más reciente que tenga `expectsText`**, no el último mensaje, porque "Llamar a Andrés" agrega mensajes sin cerrar la pregunta. Solo existen `pause-text` y `verify-claim`.
 - `JEV_LABEL` en letra pequeña bajo los mensajes que lo piden. Se desplaza al último mensaje.
 - Nivel: `user.level`, o sencillo si es `null`. Sencillo usa letra de 20 px y botones a todo el ancho; el resto del nivel es de PR-08.
