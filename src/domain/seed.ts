@@ -64,6 +64,7 @@ export function seedState(): DemoState {
     complianceQueue: [],
     chats: Object.fromEntries(users.map((u) => [u.id, []])),
     appliedActionIds: [],
+    focusFrom: {},
   };
 
   // Andrés' usual payments to third parties, oldest first.

@@ -41,11 +41,13 @@ export function runBeat(state: DemoState, beat: BeatId): void {
   if (alreadySent) return;
   const money: Money = amount ?? { currency: 'COP', minor: state.users[fromUserId].balances.COP };
   const clock = state.now;
+  const lengths = Object.fromEntries(Object.entries(state.chats).map(([id, chat]) => [id, chat.length]));
   state.now = Date.parse(at); // Set first: the watchdog reads the hour.
   if (!sendPayment(state, { fromUserId, toKey, amount: money })) {
     state.now = clock;
     return;
   }
+  if (beat === 'b4-scam-attempt') state.focusFrom = lengths;
   // The chat button for the same payment must not send it again.
   for (const message of state.chats[fromUserId]) {
     const same = message.buttons.some(({ action }) =>

@@ -262,3 +262,17 @@ test('a rejected beat changes no money', () => {
   assert.equal(state.payments.length, seedState().payments.length);
   assert.match(last(state, 'rosa').text, /^No enviamos nada\./);
 });
+
+test('the scam moment marks where each chat stood, so earlier moments can step back', () => {
+  let state = act(seedState(), { type: 'beat', beat: 'b1-first-send' });
+  assert.deepEqual(state.focusFrom, {});
+  state = act(state, { type: 'beat', beat: 'b4-scam-attempt' });
+  // Rosa has no account yet, so beat 4 sends nothing and marks nothing.
+  assert.deepEqual(state.focusFrom, {});
+  state = verify(withCode());
+  const lengths = { rosa: state.chats.rosa.length, andres: state.chats.andres.length };
+  state = act(state, { type: 'beat', beat: 'b4-scam-attempt' });
+  assert.equal(state.focusFrom.rosa, lengths.rosa);
+  assert.equal(state.focusFrom.andres, lengths.andres);
+  assert.ok(state.chats.rosa.length > lengths.rosa);
+});

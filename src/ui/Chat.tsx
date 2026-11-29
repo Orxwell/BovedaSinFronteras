@@ -11,11 +11,11 @@ import { VoiceInput } from './VoiceInput.tsx';
 type Send = (body: ActionBody, messageId?: string) => Promise<boolean>;
 const MAX_CHARS = 500;
 
-function Message({ message, current, users, busy, onAction }: {
-  message: ChatMessage; current: boolean; users: Record<UserId, User>; busy: boolean; onAction: Send;
+function Message({ message, current, past, users, busy, onAction }: {
+  message: ChatMessage; current: boolean; past: boolean; users: Record<UserId, User>; busy: boolean; onAction: Send;
 }) {
   return (
-    <li className="message" data-from={message.from} data-current={current || undefined}>
+    <li className="message" data-from={message.from} data-current={current || undefined} data-past={past || undefined}>
       <p className="bubble">{message.text}</p>
       {message.card && <CardView card={message.card} users={users} />}
       {message.jevLabel && <p className="jev-label">{JEV_LABEL}</p>}
@@ -56,8 +56,9 @@ function TextReply({ prompt, busy, onAction }: { prompt: ChatMessage; busy: bool
   );
 }
 
-export function Chat({ messages, users, busy, onAction }: {
-  messages: ChatMessage[]; users: Record<UserId, User>; busy: boolean; onAction: Send;
+/** `focusFrom`: messages before it belong to earlier moments and are shown faded. */
+export function Chat({ messages, users, busy, onAction, focusFrom = 0 }: {
+  messages: ChatMessage[]; users: Record<UserId, User>; busy: boolean; onAction: Send; focusFrom?: number;
 }) {
   const log = useRef<HTMLDivElement>(null);
   const lastId = messages.at(-1)?.id;
@@ -73,7 +74,7 @@ export function Chat({ messages, users, busy, onAction }: {
         {messages.length === 0 ? <p className="log-empty">Sin mensajes todavía.</p> : (
           <ol>
             {messages.map((message, index) => (
-              <Message key={message.id} message={message} current={index >= current} users={users}
+              <Message key={message.id} message={message} current={index >= current} past={index < focusFrom} users={users}
                 busy={busy} onAction={onAction} />
             ))}
           </ol>

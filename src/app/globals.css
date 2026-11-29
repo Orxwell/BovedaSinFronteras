@@ -196,6 +196,12 @@ button:disabled { cursor: default; opacity: 0.55; }
 .phone[data-level='simple'] .card-note, .phone[data-level='simple'] .simulated { font-size: 1rem; }
 .phone[data-level='simple'] .message:not([data-current]) .bubble { background: transparent; color: var(--muted); }
 .phone[data-level='simple'] .message[data-current] .bubble { max-width: 100%; border: 2px solid var(--ink); }
+/* Earlier moments stay readable but step back, so the scam moment stands out. */
+.message[data-past] { gap: 2px; }
+.message[data-past] .bubble, .phone[data-level] .message[data-past] .bubble {
+  padding-block: 2px; background: transparent; border: 0; color: var(--muted); font-size: 0.78em; font-style: italic;
+}
+.message[data-past] .card, .message[data-past] .jev-label { opacity: 0.55; font-size: 0.85em; }
 .phone[data-level='simple'] .actions { align-self: stretch; flex-direction: column; }
 .phone[data-level='simple'] .actions button { min-height: 46px; }
 /* Two short answers of equal weight side by side; anything else on its own row. */

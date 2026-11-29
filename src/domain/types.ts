@@ -133,6 +133,8 @@ export type DemoState = {
   users: Record<UserId, User>; keys: Record<string, Key>;
   payments: Payment[]; claims: PendingClaim[]; cases: ScamCase[]; complianceQueue: ComplianceHoldRequest[];
   chats: Record<UserId, ChatMessage[]>; appliedActionIds: string[];
+  /** Where each chat stood when the scam moment began; the screen fades what came before. */
+  focusFrom: Partial<Record<UserId, number>>;
 };
 
 export const ACTION_TYPES = [
