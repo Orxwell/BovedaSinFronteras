@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import { FX_TEXT } from '../domain/money.ts';
+import { DecisionChain } from './DecisionChain.tsx';
 import './landing.css';
 
 export const metadata: Metadata = {
@@ -15,7 +16,6 @@ const MOMENTS = [
   { title: 'Recibir en segundos', text: 'Con cuenta, el envío llega en 740 ms (simulado), en pesos o en USDC.' },
   { title: 'Frenar la estafa', text: 'Ante un pago raro, el vigilante pausa y pregunta. Si la respuesta suena a estafa, lo retiene.' },
 ];
-const CHAIN = ['Reglas fijas', 'Una pregunta', 'Jev interpreta', 'Política en código', 'La persona decide'];
 
 /** When each line of the moment arrives, in milliseconds after load. */
 const at = (ms: number): CSSProperties & Record<'--at', string> => ({ '--at': `${ms}ms` });
@@ -85,9 +85,7 @@ export default function Landing() {
             Reglas fijas detectan el riesgo, Jev interpreta lo que la persona responde (simulado en esta demo) y una política
             escrita en código decide si retener o pedir confirmación. La última palabra siempre es de la persona.
           </p>
-          <ol className="chain" aria-label="Cómo decide">
-            {CHAIN.map((step) => <li key={step}>{step}</li>)}
-          </ol>
+          <DecisionChain />
         </section>
 
         <section className="l-end">
