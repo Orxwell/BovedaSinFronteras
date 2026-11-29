@@ -24,7 +24,7 @@ Cierre sugerido: "Todo lo que vieron corre de punta a punta. El siguiente paso e
 ## 2. Checklist previo
 
 - [ ] Chrome en el laptop de la demo, con permiso de micrófono para la URL.
-- [ ] Abrir la URL de Render unos minutos antes: el plan gratuito suspende el servicio y tarda en despertar.
+- [ ] Abrir https://boveda-sin-fronteras.onrender.com unos minutos antes: el plan gratuito suspende el servicio tras 15 minutos sin visitas y tarda cerca de un minuto en despertar. Al despertar, la demo vuelve al inicio.
 - [ ] Respaldo local listo en el laptop: `pnpm build && pnpm start` (más estable que `pnpm dev`), abierto en `http://localhost:3000`.
 - [ ] **Reiniciar** antes de empezar.
 - [ ] En el momento 2, elegir **En pesos**: el momento 5 paga en pesos.

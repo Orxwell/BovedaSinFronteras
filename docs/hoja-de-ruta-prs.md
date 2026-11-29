@@ -244,7 +244,7 @@ El detalle de pantallas y firmas está en el plan.
 ## 8. Entregables sin PR
 
 - [ ] Voz probada en el laptop de la demo (viernes o sábado temprano) y en un teléfono o tablet
-- [ ] Demo desplegada en Render y probada en computador, tablet y teléfono (responsable por asignar)
+- [ ] Demo desplegada en Render y probada en computador, tablet y teléfono (responsable por asignar). Desplegada el 2026-11-29 en https://boveda-sin-fronteras.onrender.com y probada en computador y en vistas de teléfono simuladas; falta tablet y teléfono reales.
 - [ ] Verificar la regulación colombiana citada en el spec §4 antes del pitch
 - [ ] Pitch: problema, solución, para quién, vencimiento del reclamo, riesgo de phishing y Jev en vivo como siguiente paso
 - [ ] Video de respaldo grabado (queda fuera del repo) y subido donde pida el hackathon
